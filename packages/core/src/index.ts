@@ -26,7 +26,8 @@ export function toKebabCase(input: string): string {
     .trim()
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+    .replace(/^-+/, "")
+    .replace(/-+$/, "");
 }
 
 export function toAppId(slug: string, prefix = "com.example"): string {

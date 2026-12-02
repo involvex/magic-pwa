@@ -46,8 +46,8 @@ export const MagicPwaConfigSchema = z.object({
   chrome: z.object({
     outDir: z.string().min(1),
     manifestVersion: z.literal(3),
-    permissions: z.array(z.string()),
-    hostPermissions: z.array(z.string()),
+    permissions: z.array(z.string()).max(64),
+    hostPermissions: z.array(z.string()).max(64),
   }),
   android: z.object({
     outDir: z.string().min(1),

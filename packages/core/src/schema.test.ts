@@ -70,6 +70,7 @@ describe("targets", () => {
 describe("helpers", () => {
   test("toKebabCase and toAppId", () => {
     expect(toKebabCase("My Cool App")).toBe("my-cool-app");
+    expect(toKebabCase("---edge---")).toBe("edge");
     expect(toAppId("my-cool-app")).toBe("com.example.mycoolapp");
   });
 });
