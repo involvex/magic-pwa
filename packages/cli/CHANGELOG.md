@@ -1,5 +1,16 @@
 # @involvex/magic-pwa
 
+## 0.3.0
+
+### Minor Changes
+
+- 0e52083: Add optional `android.staticServer` for bundle-mode loopback SPA serving (macOS/Linux hosts). Default remains `file:///android_asset/web-dist` so Windows host builds stay safe.
+
+### Patch Changes
+
+- Updated dependencies [0e52083]
+  - @involvex/magic-pwa-core@0.3.0
+
 ## 0.2.0
 
 ### Minor Changes
