@@ -32,16 +32,18 @@
 
 ## Gotchas
 
-- Expo **URL** mode works in Expo Go; **bundle** mode needs prebuild / Dev Client + local static server (or `file:///android_asset/web-dist` fallback)
+- Expo **URL** mode works in Expo Go; **bundle** mode needs prebuild / Dev Client and loads `file:///android_asset/web-dist` (no `@dr.pogodin/react-native-static-server` — breaks Windows→Android native builds)
 - `magic-pwa.config.ts` is loaded with Bun; Expo reads only `expo-android/magic.config.json`
 - `--portable` is electron-only and passes `--win portable` without rewriting defaults in the YML permanently (YML is regenerated from config each electron build)
 - Nested `require('./web-dist/index.html')` is intentionally avoided in Expo
 - Bun installs Windows bins as `node_modules/.bin/*.exe` (not `.cmd`); `resolveLocalBin` prefers `.exe`
+- `expo` bin is resolved from `expo-android/node_modules`, not the app root
 - Pre-publish local apps must use `link:@involvex/magic-pwa` (`file:` breaks on `workspace:*` for core)
+- Android assemble prints `adb install -r …`; never auto-run install/start on devices
 
 ## Current work
 
-- See [ROADMAP.md](./ROADMAP.md) (Android E2E next; packages published @0.1.1)
+- See [ROADMAP.md](./ROADMAP.md) (changesets next; packages published @0.1.1)
 
 ## Learned preferences
 

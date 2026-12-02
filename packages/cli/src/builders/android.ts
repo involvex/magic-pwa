@@ -96,7 +96,7 @@ export async function buildAndroid(projectRoot: string, config: MagicPwaConfig):
 
   if (config.android.mode === "bundle") {
     logger.dim(
-      "Bundle mode needs a Dev Client / prebuild; Expo Go cannot load the local static server.",
+      "Bundle mode loads file:///android_asset/web-dist (Dev Client / installed APK; not Expo Go).",
     );
   }
 }

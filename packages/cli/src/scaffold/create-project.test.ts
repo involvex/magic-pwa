@@ -6,6 +6,7 @@ import { createDefaultConfig } from "@involvex/magic-pwa-core";
 import { createProject, listScaffoldFiles } from "./create-project";
 import { planElectronBuildArgs } from "../builders/electron-builder-yml";
 import { planElectronBuild } from "../builders/electron";
+import { planExpoPrebuild } from "../utils/spawn";
 import { applyTokens } from "./tokens";
 
 const dirs: string[] = [];
@@ -90,5 +91,13 @@ describe("build planner", () => {
     const plans = planElectronBuild("/tmp/app", true);
     expect(plans.vite.args).toEqual(["build"]);
     expect(plans.builder.args).toContain("portable");
+  });
+
+  test("planExpoPrebuild resolves expo from expo-android", () => {
+    const plan = planExpoPrebuild("/tmp/app", "expo-android");
+    expect(plan.cwd.replaceAll("\\", "/")).toBe("/tmp/app/expo-android");
+    expect(plan.args).toEqual(["prebuild", "--platform", "android", "--non-interactive"]);
+    // falls back to bare name when bin is missing in the fixture path
+    expect(plan.command.replaceAll("\\", "/")).toMatch(/expo$/);
   });
 });

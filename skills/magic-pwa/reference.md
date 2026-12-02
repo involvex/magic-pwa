@@ -72,9 +72,10 @@ magic-pwa doctor
 
 1. Write `expo-android/magic.config.json` from config
 2. If `mode === "bundle"`: build web → copy to `expo-android/web-dist` (+ android assets after prebuild)
-3. `expo prebuild` for `expo-android`
+3. `expo prebuild` for `expo-android` (bin resolved from `expo-android/node_modules`)
 4. Gradle assemble debug APK
 5. Log APK path + `adb install <apk>` — do not execute install
+6. Bundle runtime URI: `file:///android_asset/web-dist/index.html` (no native static-server dep)
 
 ## Local monorepo smoke (maintainers)
 
@@ -84,6 +85,7 @@ bun link --cwd packages/core && bun link --cwd packages/cli
 bun run magic-pwa -- create smoke-e2e --template basic --app-id com.example.smoke --no-android
 # set dependency to link:@involvex/magic-pwa, then:
 bun install && bun run build:web && bun run build:electron
+# Android (ANDROID_HOME set): create with android enabled → bun install in root + expo-android → build:android
 ```
 
 ## Packages in the upstream repo

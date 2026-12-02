@@ -84,10 +84,12 @@ export function planElectronBuilder(
 }
 
 export function planExpoPrebuild(projectRoot: string, expoDir: string): SpawnPlan {
+  const expoRoot = path.join(projectRoot, expoDir);
   return {
-    command: resolveLocalBin(projectRoot, "expo"),
+    // expo lives under expo-android/node_modules, not the app root
+    command: resolveLocalBin(expoRoot, "expo"),
     args: ["prebuild", "--platform", "android", "--non-interactive"],
-    cwd: path.join(projectRoot, expoDir),
+    cwd: expoRoot,
   };
 }
 

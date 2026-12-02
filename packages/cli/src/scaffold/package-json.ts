@@ -35,7 +35,7 @@ export function buildPackageJson(config: MagicPwaConfig): Record<string, unknown
   };
 
   const devDependencies: Record<string, string> = {
-    "@involvex/magic-pwa": "^0.1.0",
+    "@involvex/magic-pwa": "^0.1.1",
     "@types/react": "^19.1.2",
     "@types/react-dom": "^19.1.2",
     "@vitejs/plugin-react": "^4.4.1",
@@ -84,11 +84,9 @@ export function buildExpoPackageJson(config: MagicPwaConfig): Record<string, unk
       expo: "~53.0.9",
       "expo-haptics": "~14.1.4",
       "expo-status-bar": "~2.2.3",
-      "expo-file-system": "~18.1.10",
       react: "19.0.0",
       "react-native": "0.79.2",
       "react-native-webview": "13.13.5",
-      "@dr.pogodin/react-native-static-server": "^0.21.0",
     },
     devDependencies: {
       "@types/react": "~19.0.10",
