@@ -44,12 +44,13 @@
 - Android-enabled scaffolds set `"workspaces": ["expo-android"]` so one `bun install` covers Expo
 - Expo prebuild uses `CI=1` (not `--non-interactive`)
 - Create prompts / `--author` + `--description` (required by electron-builder package metadata)
+- `create` runs `git init` unless `--no-git`; optional CI/Release workflows via prompts or `--ci` / `--release` (default off when non-TTY)
 - Pre-publish local apps must use `link:@involvex/magic-pwa` (`file:` breaks on `workspace:*` for core)
 - Android assemble prints `adb install -r …`; never auto-run install/start on devices
 
 ## Current work
 
-- See [ROADMAP.md](./ROADMAP.md) (Vue/Svelte templates next; packages published @0.1.2)
+- See [ROADMAP.md](./ROADMAP.md) (Vue/Svelte templates next; packages published @0.1.2; create git/workflows shipping)
 
 ## Learned preferences
 

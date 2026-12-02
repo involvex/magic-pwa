@@ -36,6 +36,7 @@ npx skills add https://github.com/involvex/magic-pwa.git
 bunx @involvex/magic-pwa create <name> --template basic|blank --app-id com.example.app \
   --author "Name <email@domain>" --description "Short app summary"
 # disable targets: --no-web --no-electron --no-chrome --no-android
+# git / Actions: --no-git  |  --ci / --no-ci  |  --release / --no-release
 cd <kebab-name>
 bun install   # also installs expo-android when android is enabled (workspaces)
 bun run doctor

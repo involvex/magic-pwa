@@ -9,6 +9,8 @@ import {
   type PwaTemplate,
 } from "@involvex/magic-pwa-core";
 import { createProject } from "../scaffold/create-project";
+import { initGitRepo } from "../scaffold/git-init";
+import { writeGithubWorkflows } from "../scaffold/github-workflows";
 
 function isCancel(value: unknown): boolean {
   return p.isCancel(value);
@@ -24,9 +26,40 @@ function readFlag(argv: string[], name: string): string | undefined {
   return undefined;
 }
 
+function hasFlag(argv: string[], name: string): boolean {
+  return argv.includes(name);
+}
+
+type OptIn = "yes" | "no" | "ask";
+
+function resolveOptIn(argv: string[], yesFlag: string, noFlag: string): OptIn {
+  if (hasFlag(argv, yesFlag)) return "yes";
+  if (hasFlag(argv, noFlag)) return "no";
+  return "ask";
+}
+
+async function confirmOptIn(message: string, mode: OptIn): Promise<boolean> {
+  if (mode === "yes") return true;
+  if (mode === "no") return false;
+  if (!process.stdin.isTTY) return false;
+
+  const answered = await p.confirm({
+    message,
+    initialValue: false,
+  });
+  if (isCancel(answered)) {
+    p.cancel("Cancelled");
+    process.exit(0);
+  }
+  return Boolean(answered);
+}
+
 export async function createCommand(argv: string[]): Promise<void> {
   const positional = argv.filter((a) => !a.startsWith("-"));
   const flags = parseNoTargetFlags(argv);
+  const skipGit = hasFlag(argv, "--no-git");
+  const ciMode = resolveOptIn(argv, "--ci", "--no-ci");
+  const releaseMode = resolveOptIn(argv, "--release", "--no-release");
 
   let templateFlag: PwaTemplate | undefined;
   const templateValue = readFlag(argv, "--template") ?? readFlag(argv, "-t");
@@ -117,6 +150,12 @@ export async function createCommand(argv: string[]): Promise<void> {
     author = String(authorAnswer).trim();
   }
 
+  const wantCi = await confirmOptIn("Scaffold GitHub Actions CI workflow?", ciMode);
+  const wantRelease = await confirmOptIn(
+    "Scaffold GitHub Actions Release workflow (tag v*)?",
+    releaseMode,
+  );
+
   const config = createDefaultConfig({
     name,
     slug,
@@ -131,20 +170,33 @@ export async function createCommand(argv: string[]): Promise<void> {
   s.start("Scaffolding project…");
   try {
     const files = await createProject({ name, directory, config });
-    s.stop(`Wrote ${files.length} files`);
+    const workflowFiles = await writeGithubWorkflows(directory, config, {
+      ci: wantCi,
+      release: wantRelease,
+    });
+    s.stop(`Wrote ${files.length + workflowFiles.length} files`);
   } catch (error) {
     s.stop("Scaffold failed");
     throw error;
   }
 
-  p.note(
-    [
-      `cd ${slug}`,
-      "bun install",
-      config.targets.electron ? "bun run dev" : "bun run dev:web",
-      "bun run build",
-    ].join("\n"),
-    "Next steps",
-  );
+  if (!skipGit) {
+    const gitSpinner = p.spinner();
+    gitSpinner.start("Initializing git…");
+    try {
+      await initGitRepo(directory);
+      gitSpinner.stop("Git repository ready");
+    } catch {
+      gitSpinner.stop("Skipped git init (git unavailable or failed)");
+    }
+  }
+
+  const next = [`cd ${slug}`, "bun install"];
+  if (wantCi || wantRelease) {
+    next.push("# push to GitHub to run Actions (CI on main; Release on tag v*)");
+  }
+  next.push(config.targets.electron ? "bun run dev" : "bun run dev:web", "bun run build");
+
+  p.note(next.join("\n"), "Next steps");
   p.outro(pc.green("Done"));
 }
