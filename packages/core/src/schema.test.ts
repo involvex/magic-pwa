@@ -15,6 +15,20 @@ describe("schema", () => {
     expect(config.targets.electron).toBe(true);
   });
 
+  test("vue and svelte templates parse with basic-style defaults", () => {
+    for (const template of ["vue", "svelte"] as const) {
+      const config = createDefaultConfig({
+        name: "Demo",
+        slug: "demo",
+        appId: "com.example.demo",
+        template,
+      });
+      expect(MagicPwaConfigSchema.parse(config).template).toBe(template);
+      expect(config.pwa.themeColor).toBe("#0f172a");
+      expect(config.android.enableHaptics).toBe(true);
+    }
+  });
+
   test("defineConfig rejects bad slug", () => {
     expect(() =>
       MagicPwaConfigSchema.parse({

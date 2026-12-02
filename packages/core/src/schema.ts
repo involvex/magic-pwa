@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const PwaTemplateSchema = z.enum(["basic", "blank"]);
+export const PwaTemplateSchema = z.enum(["basic", "blank", "vue", "svelte"]);
 export type PwaTemplate = z.infer<typeof PwaTemplateSchema>;
 
 export const BuildTargetSchema = z.enum(["web", "electron", "chrome", "android"]);

@@ -13,7 +13,7 @@ metadata:
 
 # Magic-PWA
 
-Bun CLI + config that scaffolds one React app and builds it for **web**, **Electron**, **Chrome**, and **Android**.
+Bun CLI + config that scaffolds one renderer (React, Vue, or Svelte) and builds it for **web**, **Electron**, **Chrome**, and **Android**.
 
 Package: `@involvex/magic-pwa` (re-exports `defineConfig` from `@involvex/magic-pwa-core`).
 
@@ -33,7 +33,7 @@ npx skills add https://github.com/involvex/magic-pwa.git
 ## Create a project
 
 ```bash
-bunx @involvex/magic-pwa create <name> --template basic|blank --app-id com.example.app \
+bunx @involvex/magic-pwa create <name> --template basic|blank|vue|svelte --app-id com.example.app \
   --author "Name <email@domain>" --description "Short app summary"
 # disable targets: --no-web --no-electron --no-chrome --no-android
 # git / Actions: --no-git  |  --ci / --no-ci  |  --release / --no-release
@@ -43,10 +43,14 @@ bun run doctor
 bun run dev          # electron-vite when electron enabled; else use dev:web
 ```
 
-| Template | Contents                        |
-| -------- | ------------------------------- |
-| `basic`  | Demo UI + platform bridge panel |
-| `blank`  | Minimal shell                   |
+| Template | Contents                              |
+| -------- | ------------------------------------- |
+| `basic`  | React demo UI + platform bridge panel |
+| `blank`  | React minimal shell                   |
+| `vue`    | Vue 3 demo UI + platform bridge       |
+| `svelte` | Svelte 5 demo UI + platform bridge    |
+
+`expo-android` stays React Native + WebView regardless of renderer template.
 
 Until npm publish, from a magic-pwa monorepo checkout:
 

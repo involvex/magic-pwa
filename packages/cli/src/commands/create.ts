@@ -63,7 +63,14 @@ export async function createCommand(argv: string[]): Promise<void> {
 
   let templateFlag: PwaTemplate | undefined;
   const templateValue = readFlag(argv, "--template") ?? readFlag(argv, "-t");
-  if (templateValue === "basic" || templateValue === "blank") templateFlag = templateValue;
+  if (
+    templateValue === "basic" ||
+    templateValue === "blank" ||
+    templateValue === "vue" ||
+    templateValue === "svelte"
+  ) {
+    templateFlag = templateValue;
+  }
 
   const appIdFlag = readFlag(argv, "--app-id");
   const authorFlag = readFlag(argv, "--author");
@@ -93,8 +100,10 @@ export async function createCommand(argv: string[]): Promise<void> {
     const answered = await p.select({
       message: "Template",
       options: [
-        { value: "basic", label: "basic", hint: "demo UI + platform bridge" },
-        { value: "blank", label: "blank", hint: "minimal shell" },
+        { value: "basic", label: "basic", hint: "React demo UI + platform bridge" },
+        { value: "blank", label: "blank", hint: "React minimal shell" },
+        { value: "vue", label: "vue", hint: "Vue 3 demo UI + platform bridge" },
+        { value: "svelte", label: "svelte", hint: "Svelte 5 demo UI + platform bridge" },
       ],
       initialValue: "basic",
     });
