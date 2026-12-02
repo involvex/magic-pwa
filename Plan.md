@@ -11,7 +11,8 @@ magic-pwa/
 │   └── cli/           # @involvex/magic-pwa — bin magic-pwa + templates
 │       └── templates/
 │           ├── shared/
-│           └── variants/{basic,blank}/
+│           ├── frameworks/{react,vue,svelte}/
+│           └── variants/{react,vue,svelte}/{basic,blank}/
 ├── AGENTS.md
 └── Plan.md
 ```
@@ -36,7 +37,7 @@ Electron loads the electron-vite renderer (dev server / `out/renderer`). It does
 ## CLI
 
 ```bash
-magic-pwa create <name> [--template basic|blank] [--no-web] [--no-electron] [--no-chrome] [--no-android]
+magic-pwa create <name> [--template basic|blank|vue|svelte] [--no-web] [--no-electron] [--no-chrome] [--no-android]
 magic-pwa build [web|electron|chrome|android] [--portable]
 magic-pwa doctor
 ```

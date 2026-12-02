@@ -1,4 +1,5 @@
 import type { MagicPwaConfig } from "@involvex/magic-pwa-core";
+import { resolveTemplateLayers } from "./template-map";
 
 export function buildPackageJson(config: MagicPwaConfig): Record<string, unknown> {
   const scripts: Record<string, string> = {
@@ -29,22 +30,30 @@ export function buildPackageJson(config: MagicPwaConfig): Record<string, unknown
 
   scripts.build = "magic-pwa build";
 
-  const dependencies: Record<string, string> = {
-    // Align with Expo SDK 58 (react-native 0.88) when android workspace is enabled
-    react: "^19.3.0",
-    "react-dom": "^19.3.0",
-  };
-
+  const { framework } = resolveTemplateLayers(config.template);
+  const dependencies: Record<string, string> = {};
   const devDependencies: Record<string, string> = {
     "@involvex/magic-pwa": "^0.1.2",
-    "@types/react": "^19.1.2",
-    "@types/react-dom": "^19.1.2",
-    "@vitejs/plugin-react": "^6.3.1",
     // Expo SDK 58 still ships with TypeScript 5.x tooling
     typescript: "^5.9.3",
     vite: "^8.4.1",
     "vite-plugin-pwa": "^2.0.0",
   };
+
+  if (framework === "react") {
+    dependencies.react = "^19.3.0";
+    dependencies["react-dom"] = "^19.3.0";
+    // Align with Expo SDK 58 (react-native 0.88) when android workspace is enabled
+    devDependencies["@types/react"] = "^19.1.2";
+    devDependencies["@types/react-dom"] = "^19.1.2";
+    devDependencies["@vitejs/plugin-react"] = "^6.3.1";
+  } else if (framework === "vue") {
+    dependencies.vue = "^3.5.13";
+    devDependencies["@vitejs/plugin-vue"] = "^6.1.1";
+  } else {
+    dependencies.svelte = "^5.46.4";
+    devDependencies["@sveltejs/vite-plugin-svelte"] = "^7.3.2";
+  }
 
   if (config.targets.electron) {
     dependencies["@electron-toolkit/preload"] = "^3.0.2";

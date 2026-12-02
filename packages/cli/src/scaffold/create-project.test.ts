@@ -27,6 +27,25 @@ describe("scaffold", () => {
     expect(files).toContain("src/renderer/src/components/PlatformPanel.tsx");
   });
 
+  test("listScaffoldFiles maps vue and svelte entries", () => {
+    const vue = listScaffoldFiles(
+      { web: true, electron: true, chrome: false, android: false },
+      "vue",
+    );
+    expect(vue).toContain("src/renderer/src/main.ts");
+    expect(vue).toContain("src/renderer/src/App.vue");
+    expect(vue).toContain("src/renderer/src/components/PlatformPanel.vue");
+    expect(vue).not.toContain("src/renderer/src/main.tsx");
+
+    const svelte = listScaffoldFiles(
+      { web: true, electron: false, chrome: false, android: false },
+      "svelte",
+    );
+    expect(svelte).toContain("src/renderer/src/App.svelte");
+    expect(svelte).toContain("src/renderer/svelte.config.js");
+    expect(svelte).toContain("src/renderer/src/components/PlatformPanel.svelte");
+  });
+
   test("createProject writes tokens and skips disabled targets", async () => {
     const root = await mkdtemp(path.join(tmpdir(), "magic-pwa-"));
     dirs.push(root);
@@ -138,5 +157,70 @@ describe("build planner", () => {
     expect(expoPkg.dependencies["expo-haptics"]).toBe("~58.0.8");
     expect(expoPkg.dependencies["react-native-webview"]).toBe("14.0.1");
     expect(expoPkg.dependencies["@dr.pogodin/react-native-static-server"]).toBeUndefined();
+  });
+
+  test("vue template scaffolds Vue deps and App.vue", async () => {
+    const root = await mkdtemp(path.join(tmpdir(), "magic-pwa-"));
+    dirs.push(root);
+    const directory = path.join(root, "vue-app");
+
+    const config = createDefaultConfig({
+      name: "Vue App",
+      slug: "vue-app",
+      appId: "com.example.vueapp",
+      template: "vue",
+      author: "Ada <ada@example.com>",
+      description: "Vue smoke",
+      targets: { electron: false, chrome: false, android: false },
+    });
+
+    await createProject({ name: "Vue App", directory, config });
+    const pkg = JSON.parse(await readFile(path.join(directory, "package.json"), "utf8"));
+    expect(pkg.dependencies.vue).toBe("^3.5.13");
+    expect(pkg.dependencies.react).toBeUndefined();
+    expect(pkg.devDependencies["@vitejs/plugin-vue"]).toBe("^6.1.1");
+    expect(pkg.devDependencies["@vitejs/plugin-react"]).toBeUndefined();
+
+    const app = await readFile(path.join(directory, "src/renderer/src/App.vue"), "utf8");
+    expect(app).toContain("Vue App");
+    expect(app).toContain("PlatformPanel");
+    expect(app).not.toContain("{{APP_NAME}}");
+
+    const webCfg = await readFile(path.join(directory, "vite.web.config.ts"), "utf8");
+    expect(webCfg).toContain("@vitejs/plugin-vue");
+    expect(webCfg).toContain("VitePWA");
+  });
+
+  test("svelte template scaffolds Svelte deps and App.svelte", async () => {
+    const root = await mkdtemp(path.join(tmpdir(), "magic-pwa-"));
+    dirs.push(root);
+    const directory = path.join(root, "svelte-app");
+
+    const config = createDefaultConfig({
+      name: "Svelte App",
+      slug: "svelte-app",
+      appId: "com.example.svelteapp",
+      template: "svelte",
+      author: "Ada <ada@example.com>",
+      description: "Svelte smoke",
+      targets: { electron: true, chrome: false, android: false },
+    });
+
+    await createProject({ name: "Svelte App", directory, config });
+    const pkg = JSON.parse(await readFile(path.join(directory, "package.json"), "utf8"));
+    expect(pkg.dependencies.svelte).toBe("^5.46.4");
+    expect(pkg.dependencies.react).toBeUndefined();
+    expect(pkg.devDependencies["@sveltejs/vite-plugin-svelte"]).toBe("^7.3.2");
+
+    const app = await readFile(path.join(directory, "src/renderer/src/App.svelte"), "utf8");
+    expect(app).toContain("Svelte App");
+    expect(app).not.toContain("{{APP_NAME}}");
+
+    const svelteCfg = await readFile(path.join(directory, "src/renderer/svelte.config.js"), "utf8");
+    expect(svelteCfg).toContain("vitePreprocess");
+
+    const electronCfg = await readFile(path.join(directory, "electron.vite.config.ts"), "utf8");
+    expect(electronCfg).toContain("@sveltejs/vite-plugin-svelte");
+    expect(electronCfg).not.toContain("VitePWA");
   });
 });

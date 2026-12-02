@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import {
   serializeConfig,
   type MagicPwaConfig,
+  type PwaTemplate,
   type TargetFlags,
   logger,
 } from "@involvex/magic-pwa-core";
@@ -10,6 +11,7 @@ import { copyDir, ensureDir, pathExists, writeText } from "../utils/fs";
 import { applyTokens, tokensFromConfig } from "./tokens";
 import { buildExpoPackageJson, buildPackageJson } from "./package-json";
 import { renderElectronBuilderYml } from "../builders/electron-builder-yml";
+import { resolveTemplateLayers, type UiFramework } from "./template-map";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -72,8 +74,10 @@ export async function createProject(options: CreateOptions): Promise<string[]> {
 
   await ensureDir(directory);
   const tokens = tokensFromConfig(config);
+  const layers = resolveTemplateLayers(config.template);
   const sharedRoot = path.join(templatesRoot(), "shared");
-  const variantRoot = path.join(templatesRoot(), "variants", config.template);
+  const frameworkRoot = path.join(templatesRoot(), "frameworks", layers.framework);
+  const variantRoot = path.join(templatesRoot(), "variants", layers.framework, layers.variant);
 
   const written: string[] = [];
 
@@ -84,6 +88,7 @@ export async function createProject(options: CreateOptions): Promise<string[]> {
   };
 
   written.push(...(await copyDir(sharedRoot, directory, copyOpts)));
+  written.push(...(await copyDir(frameworkRoot, directory, copyOpts)));
 
   if (await pathExists(variantRoot)) {
     written.push(...(await copyDir(variantRoot, directory, copyOpts)));
@@ -132,11 +137,39 @@ export async function createProject(options: CreateOptions): Promise<string[]> {
   return written;
 }
 
-export function listScaffoldFiles(targets: TargetFlags, template: string): string[] {
+function rendererEntry(framework: UiFramework): {
+  main: string;
+  app: string;
+  panel?: string;
+} {
+  if (framework === "vue") {
+    return {
+      main: "src/renderer/src/main.ts",
+      app: "src/renderer/src/App.vue",
+      panel: "src/renderer/src/components/PlatformPanel.vue",
+    };
+  }
+  if (framework === "svelte") {
+    return {
+      main: "src/renderer/src/main.ts",
+      app: "src/renderer/src/App.svelte",
+      panel: "src/renderer/src/components/PlatformPanel.svelte",
+    };
+  }
+  return {
+    main: "src/renderer/src/main.tsx",
+    app: "src/renderer/src/App.tsx",
+    panel: "src/renderer/src/components/PlatformPanel.tsx",
+  };
+}
+
+export function listScaffoldFiles(targets: TargetFlags, template: PwaTemplate): string[] {
+  const layers = resolveTemplateLayers(template);
+  const entry = rendererEntry(layers.framework);
   const files = [
     "src/renderer/index.html",
-    "src/renderer/src/main.tsx",
-    "src/renderer/src/App.tsx",
+    entry.main,
+    entry.app,
     "src/renderer/src/lib/platform.ts",
     "src/renderer/src/lib/bridge.ts",
     "src/renderer/src/styles.css",
@@ -145,6 +178,10 @@ export function listScaffoldFiles(targets: TargetFlags, template: string): strin
     "_gitignore",
     "README.md",
   ];
+
+  if (layers.framework === "svelte") {
+    files.push("src/renderer/svelte.config.js");
+  }
 
   if (targets.web || targets.android) {
     files.push("vite.web.config.ts");
@@ -164,8 +201,8 @@ export function listScaffoldFiles(targets: TargetFlags, template: string): strin
   if (targets.android) {
     files.push("expo-android/App.tsx", "expo-android/app.json", "expo-android/index.js");
   }
-  if (template === "basic") {
-    files.push("src/renderer/src/components/PlatformPanel.tsx");
+  if (layers.variant === "basic" && entry.panel) {
+    files.push(entry.panel);
   }
 
   return files;

@@ -9,7 +9,7 @@ function printHelp(): void {
 ${pc.bold("magic-pwa")} — scaffold & build multi-target PWAs
 
 ${pc.cyan("Usage:")}
-  magic-pwa create <name> [--template basic|blank] [--app-id com.example.app]
+  magic-pwa create <name> [--template basic|blank|vue|svelte] [--app-id com.example.app]
                          [--author "Name <email>"] [--description "…"]
                          [--no-web] [--no-electron] [--no-chrome] [--no-android]
                          [--no-git] [--ci|--no-ci] [--release|--no-release]

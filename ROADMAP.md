@@ -2,13 +2,13 @@
 
 ## Now
 
-- [ ] Extra templates (Vue / Svelte)
+- [ ] Optional loopback static server for bundle-mode SPA routing (macOS/Linux hosts)
 
 ## Later
 
-- [ ] Optional loopback static server for bundle-mode SPA routing (macOS/Linux hosts)
 - [ ] Share: short post when the CLI is installable via `bunx` / skills add
 - [ ] Document / verify repo `NPM_TOKEN` for Release workflow publishing
+- [ ] Vue/Svelte blank variants (`vue-blank` / `svelte-blank`)
 
 ## Done
 
@@ -25,3 +25,4 @@
 - [x] Publish `0.1.2` (Expo SDK 58, toolchain bumps, author/description, workspaces, Expo CI=1)
 - [x] Changesets / release automation (fixed core+cli, Release workflow, bun publish)
 - [x] `create` auto `git init` (`--no-git`) + optional GitHub Actions CI/Release scaffolds
+- [x] Extra templates (Vue / Svelte) — `--template vue|svelte` with frameworks/ + variants/
