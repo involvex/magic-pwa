@@ -2,14 +2,13 @@
 
 ## Now
 
-- [ ] npm publish both packages + GitHub Release for `v0.1.0`
+- [ ] E2E Android APK artifact + printed `adb install` only
 
 ## Later
 
-- [ ] E2E Android APK artifact + printed `adb install` only
 - [ ] Changesets / release automation
 - [ ] Extra templates (Vue / Svelte)
-- [ ] Share: short post when the CLI is installable via `bunx`
+- [ ] Share: short post when the CLI is installable via `bunx` / skills add
 
 ## Done
 
@@ -19,3 +18,5 @@
 - [x] Publish-Prep + Dry-Run for `@involvex/magic-pwa-core` and `@involvex/magic-pwa`
 - [x] CI workflow (`bun run verify`)
 - [x] Local smoke: create → build:web → build:electron (Bun `.exe` bins; no `adb install`)
+- [x] Agent skill `skills/magic-pwa` for `npx skills add`
+- [x] npm publish `@involvex/magic-pwa-core` + `@involvex/magic-pwa` @0.1.0 + GitHub Release

@@ -15,10 +15,11 @@ bun install
 bun run dev
 ```
 
-After publish:
+Published:
 
 ```bash
 bunx @involvex/magic-pwa create my-app
+npx skills add https://github.com/involvex/magic-pwa.git
 ```
 
 ## Workspace scripts

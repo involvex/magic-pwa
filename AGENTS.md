@@ -41,7 +41,7 @@
 
 ## Current work
 
-- See [ROADMAP.md](./ROADMAP.md) (publish-prep, CI, local smoke)
+- See [ROADMAP.md](./ROADMAP.md) (Android E2E next; packages published @0.1.0)
 
 ## Learned preferences
 
