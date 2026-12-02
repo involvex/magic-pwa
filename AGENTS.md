@@ -32,6 +32,7 @@
 
 ## Gotchas
 
+- Expo Android scaffold targets **SDK 58** (`expo@~58.1.1`, RN `0.88.1`, React `19.3.0`)
 - Expo **URL** mode works in Expo Go; **bundle** mode needs prebuild / Dev Client and loads `file:///android_asset/web-dist` (no `@dr.pogodin/react-native-static-server` — breaks Windows→Android native builds)
 - `magic-pwa.config.ts` is loaded with Bun; Expo reads only `expo-android/magic.config.json`
 - `--portable` is electron-only and passes `--win portable` without rewriting defaults in the YML permanently (YML is regenerated from config each electron build)

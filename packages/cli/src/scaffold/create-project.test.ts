@@ -128,5 +128,15 @@ describe("build planner", () => {
     expect(pkg.workspaces).toEqual(["expo-android"]);
     expect(pkg.author).toBe("Ada <ada@example.com>");
     expect(pkg.description).toBe("Android smoke");
+
+    const expoPkg = JSON.parse(
+      await readFile(path.join(directory, "expo-android", "package.json"), "utf8"),
+    );
+    expect(expoPkg.dependencies.expo).toBe("~58.1.1");
+    expect(expoPkg.dependencies["react-native"]).toBe("0.88.1");
+    expect(expoPkg.dependencies.react).toBe("19.3.0");
+    expect(expoPkg.dependencies["expo-haptics"]).toBe("~58.0.8");
+    expect(expoPkg.dependencies["react-native-webview"]).toBe("14.0.1");
+    expect(expoPkg.dependencies["@dr.pogodin/react-native-static-server"]).toBeUndefined();
   });
 });
