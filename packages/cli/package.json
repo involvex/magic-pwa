@@ -1,6 +1,6 @@
 {
   "name": "@involvex/magic-pwa",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Scaffold and build PWAs for Web, Electron, Chrome, and Expo Android",
   "type": "module",
   "license": "MIT",

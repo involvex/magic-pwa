@@ -36,7 +36,7 @@ export function buildPackageJson(config: MagicPwaConfig): Record<string, unknown
   };
 
   const devDependencies: Record<string, string> = {
-    "@involvex/magic-pwa": "^0.1.1",
+    "@involvex/magic-pwa": "^0.1.2",
     "@types/react": "^19.1.2",
     "@types/react-dom": "^19.1.2",
     "@vitejs/plugin-react": "^6.3.1",

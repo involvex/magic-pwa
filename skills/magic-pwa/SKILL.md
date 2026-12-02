@@ -8,7 +8,7 @@ description: >-
   PWA, electron-vite scaffold, or Expo WebView wrapper.
 metadata:
   author: involvex
-  version: "0.1.1"
+  version: "0.1.2"
 ---
 
 # Magic-PWA

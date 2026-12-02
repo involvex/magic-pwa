@@ -47,7 +47,7 @@
 
 ## Current work
 
-- See [ROADMAP.md](./ROADMAP.md) (changesets next; packages published @0.1.1)
+- See [ROADMAP.md](./ROADMAP.md) (changesets next; packages published @0.1.2)
 
 ## Learned preferences
 

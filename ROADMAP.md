@@ -22,3 +22,4 @@
 - [x] npm publish `@involvex/magic-pwa-core` + `@involvex/magic-pwa` @0.1.0 + GitHub Release
 - [x] Security harden (CI permissions, ReDoS-safe `toKebabCase`, Zod 4.6.7) + publish `0.1.1`
 - [x] E2E Android APK artifact + printed `adb install` only (no static-server native dep; Windows-safe)
+- [x] Publish `0.1.2` (Expo SDK 58, toolchain bumps, author/description, workspaces, Expo CI=1)
