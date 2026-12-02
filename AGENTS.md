@@ -56,6 +56,7 @@
 
 - Prefer Bun for the CLI; spawn Node local bins for electron-vite / electron-builder / Expo
 - Do not auto-run `adb install` / monkey / am start on the user's device
+- Electron apps need `trustedDependencies: ["electron"]` (Bun) + `postinstall` install.js; "Electron uninstall" → `node node_modules/electron/install.js`
 
 ## Learned workspace facts
 

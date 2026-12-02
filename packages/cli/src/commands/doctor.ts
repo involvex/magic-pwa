@@ -47,6 +47,8 @@ export async function collectDoctorChecks(
   if (config?.targets.electron && projectRoot) {
     const electronVite = path.join(projectRoot, "node_modules", "electron-vite");
     const electronBuilder = path.join(projectRoot, "node_modules", "electron-builder");
+    const electronPkg = path.join(projectRoot, "node_modules", "electron");
+    const electronPathFile = path.join(electronPkg, "path.txt");
     checks.push({
       name: "electron-vite",
       ok: await pathExists(electronVite),
@@ -60,6 +62,14 @@ export async function collectDoctorChecks(
       detail: (await pathExists(electronBuilder))
         ? "installed in project"
         : "missing — run bun install",
+    });
+    const electronBinaryOk = await pathExists(electronPathFile);
+    checks.push({
+      name: "electron binary",
+      ok: electronBinaryOk,
+      detail: electronBinaryOk
+        ? "path.txt present (install script ran)"
+        : 'missing — Bun often skips electron postinstall; run: node node_modules/electron/install.js (and add trustedDependencies: ["electron"])',
     });
   }
 

@@ -5,8 +5,9 @@ Scaffolded with [`@involvex/magic-pwa`](https://www.npmjs.com/package/@involvex/
 ## Scripts
 
 ```bash
-bun install
+bun install             # trusts electron so its binary downloads (see trustedDependencies)
 bun run dev            # electron-vite (or vite if electron disabled)
+# If "Electron uninstall": node node_modules/electron/install.js
 bun run dev:web        # web PWA on LAN (:5173) — needed for Expo Android URL mode
 bun run build          # all enabled targets
 bun run build:electron

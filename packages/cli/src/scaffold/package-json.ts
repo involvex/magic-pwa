@@ -9,6 +9,8 @@ export function buildPackageJson(config: MagicPwaConfig): Record<string, unknown
     scripts.dev = "electron-vite dev";
     scripts["build:electron"] = "magic-pwa build electron";
     scripts["build:portable"] = "magic-pwa build electron --portable";
+    // Bun skips electron's postinstall unless trusted — ensure the binary is present
+    scripts.postinstall = "node node_modules/electron/install.js";
   } else if (config.targets.web) {
     scripts.dev = "vite --config vite.web.config.ts --host";
   }
@@ -73,6 +75,8 @@ export function buildPackageJson(config: MagicPwaConfig): Record<string, unknown
 
   if (config.targets.electron) {
     pkg.main = "./out/main/index.js";
+    // Bun only runs electron's download script when the package is trusted
+    pkg.trustedDependencies = ["electron"];
   }
 
   return pkg;

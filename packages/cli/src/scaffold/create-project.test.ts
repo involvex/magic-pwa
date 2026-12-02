@@ -59,6 +59,8 @@ describe("scaffold", () => {
     expect(pkg.devDependencies.vite).toBe("^8.4.1");
     expect(pkg.devDependencies.electron).toBe("^45.6.0");
     expect(pkg.devDependencies["electron-vite"]).toBe("^6.0.0");
+    expect(pkg.trustedDependencies).toEqual(["electron"]);
+    expect(pkg.scripts.postinstall).toBe("node node_modules/electron/install.js");
     expect(pkg.workspaces).toBeUndefined();
 
     const main = await readFile(path.join(directory, "src/main/index.ts"), "utf8");
