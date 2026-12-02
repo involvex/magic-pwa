@@ -63,7 +63,9 @@ Variant overlays (`basic` / `blank`) only replace renderer `App.tsx` (and basic 
 
 ```text
 magic-pwa create <name> [--template basic|blank] [--app-id …]
+                        [--author …] [--description …]
                         [--no-web] [--no-electron] [--no-chrome] [--no-android]
+                        [--no-git] [--ci|--no-ci] [--release|--no-release]
 magic-pwa build [web|electron|chrome|android] [--portable]
 magic-pwa doctor
 ```

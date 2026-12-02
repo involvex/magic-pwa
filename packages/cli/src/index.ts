@@ -12,6 +12,7 @@ ${pc.cyan("Usage:")}
   magic-pwa create <name> [--template basic|blank] [--app-id com.example.app]
                          [--author "Name <email>"] [--description "…"]
                          [--no-web] [--no-electron] [--no-chrome] [--no-android]
+                         [--no-git] [--ci|--no-ci] [--release|--no-release]
   magic-pwa build [web|electron|chrome|android] [--portable]
   magic-pwa doctor
 
