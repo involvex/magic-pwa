@@ -49,8 +49,20 @@ cd .. && rm -rf smoke-e2e
 
 Expect `dist/web/` and `dist/electron/` under `smoke-e2e/`.
 
+## Agent skill
+
+Agents can install the Magic-PWA skill from this repo:
+
+```bash
+npx skills add https://github.com/involvex/magic-pwa.git
+# or: npx skills add involvex/magic-pwa --skill magic-pwa
+```
+
+Skill source: [`skills/magic-pwa/`](./skills/magic-pwa/).
+
 ## Docs
 
 - [ROADMAP.md](./ROADMAP.md) — Now / Later / Done
 - [Plan.md](./Plan.md) — architecture
 - [AGENTS.md](./AGENTS.md) — agent handoff
+- [skills/magic-pwa/SKILL.md](./skills/magic-pwa/SKILL.md) — agent workflow for create/build/config

@@ -20,6 +20,7 @@
 - `packages/cli` — `magic-pwa` bin, builders, scaffold
 - `packages/cli/templates/shared` — electron-vite + renderer + chrome + expo-android
 - `packages/cli/templates/variants/{basic,blank}` — App UI overlays
+- `skills/magic-pwa` — agent skill for `npx skills add https://github.com/involvex/magic-pwa.git`
 
 ## Conventions
 

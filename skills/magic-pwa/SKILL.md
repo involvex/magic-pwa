@@ -1,0 +1,133 @@
+---
+name: magic-pwa
+description: >-
+  Scaffold and build multi-target PWAs with @involvex/magic-pwa (web PWA,
+  electron-vite Electron, Chrome MV3 side panel, Expo Android WebView). Use when
+  creating or building a magic-pwa app, editing magic-pwa.config.ts, running
+  magic-pwa create/build/doctor, or when the user mentions Magic-PWA, multi-target
+  PWA, electron-vite scaffold, or Expo WebView wrapper.
+metadata:
+  author: involvex
+  version: "0.1.0"
+---
+
+# Magic-PWA
+
+Bun CLI + config that scaffolds one React app and builds it for **web**, **Electron**, **Chrome**, and **Android**.
+
+Package: `@involvex/magic-pwa` (re-exports `defineConfig` from `@involvex/magic-pwa-core`).
+
+Install this skill:
+
+```bash
+npx skills add https://github.com/involvex/magic-pwa.git
+# or: npx skills add involvex/magic-pwa --skill magic-pwa
+```
+
+## Prefer Bun
+
+- Run the CLI with Bun: `bunx @involvex/magic-pwa …` or local `bun run magic-pwa -- …`
+- Spawn **Node** for electron-vite / electron-builder / Expo (the CLI already does this)
+- Never auto-run `adb install`, `adb shell monkey`, or `am start` on the user's device — print the install command only
+
+## Create a project
+
+```bash
+bunx @involvex/magic-pwa create <name> --template basic|blank --app-id com.example.app
+# disable targets: --no-web --no-electron --no-chrome --no-android
+cd <kebab-name>
+bun install
+bun run doctor
+bun run dev          # electron-vite when electron enabled; else use dev:web
+```
+
+| Template | Contents |
+| -------- | -------- |
+| `basic`  | Demo UI + platform bridge panel |
+| `blank`  | Minimal shell |
+
+Until npm publish, from a magic-pwa monorepo checkout:
+
+```bash
+bun link --cwd packages/core && bun link --cwd packages/cli
+# in the app package.json:
+#   "@involvex/magic-pwa": "link:@involvex/magic-pwa"
+# Do NOT use "file:…" — workspace:* for core breaks under file: installs
+```
+
+## Build
+
+```bash
+bun run build                 # all enabled targets
+bunx @involvex/magic-pwa build web|electron|chrome|android
+bunx @involvex/magic-pwa build electron --portable   # Windows portable only
+```
+
+| Target     | Output        | Notes |
+| ---------- | ------------- | ----- |
+| web        | `dist/web`    | `vite-plugin-pwa` on `vite.web.config.ts` only |
+| electron   | `dist/electron` | electron-vite (`src/main`, `src/preload`, `src/renderer`) + electron-builder |
+| chrome     | `dist/chrome` | MV3 side panel; load unpacked |
+| android    | APK under `expo-android/…/outputs` | prints `adb install …`; does not install |
+
+## Config
+
+Edit `magic-pwa.config.ts` with `defineConfig` from `@involvex/magic-pwa`. Loaded by **Bun**.
+
+```ts
+import { defineConfig } from "@involvex/magic-pwa";
+
+export default defineConfig({
+  name: "My App",
+  slug: "my-app",
+  appId: "com.example.myapp",
+  version: "0.1.0",
+  template: "basic",
+  targets: { web: true, electron: true, chrome: true, android: true },
+  // pwa / electron / chrome / android sections — see reference.md
+});
+```
+
+Expo does **not** read `magic-pwa.config.ts`. Builds write `expo-android/magic.config.json`.
+
+For full field list and layout map, read [reference.md](reference.md).
+
+## Hard rules (do not violate)
+
+1. **PWA plugin only on web** — never add `vite-plugin-pwa` to the Electron renderer config
+2. **Electron layout is electron-vite** — keep `src/main`, `src/preload`, `src/renderer`; do not flatten into a single Vite app
+3. **Android modes**
+   - `url` (default) → loads `android.url` (default `http://localhost:5173`); works in Expo Go
+   - `bundle` → needs prebuild / Dev Client; web assets copied into Expo; static server or `file:///android_asset/web-dist` fallback
+4. **`--portable`** is electron-only; YML is regenerated each electron build — do not treat hand-edits to `electron-builder.yml` as permanent
+5. **No device actuation** — after Android build, show the printed `adb install` path; leave install to the user
+6. **Windows bins** — Bun creates `node_modules/.bin/*.exe` (not `.cmd`); prefer `.exe` when resolving local bins
+
+## App scripts (generated)
+
+```bash
+bun run dev / dev:web
+bun run build / build:web / build:electron / build:portable / build:chrome / build:android
+bun run doctor
+```
+
+## Bridge (renderer ↔ Expo)
+
+Shared helpers live under `src/renderer/src/lib/`:
+
+- `postToExpo(type, payload)` — `READY`, `HAPTIC`, `OPEN_EXTERNAL`, `TOAST`
+- `onExpoEvent(name, handler)` / `signalExpoReady()`
+- Detect host via `platform.ts` (`isExpoAndroid`, etc.)
+
+Do not nest `require('./web-dist/index.html')` inside Expo.
+
+## Agent checklist
+
+When scaffolding or changing a magic-pwa app:
+
+- [ ] Prefer Bun for CLI; keep Node for electron-vite / builder / Expo
+- [ ] Confirm enabled `targets` before building
+- [ ] Keep PWA plugin off Electron renderer
+- [ ] For Android: set `mode` + `url` intentionally; never auto `adb install`
+- [ ] Pre-publish local deps: `link:@involvex/magic-pwa`, not `file:`
+- [ ] Run `bun run doctor` when tooling looks wrong
