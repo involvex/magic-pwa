@@ -35,7 +35,7 @@ export function buildPackageJson(config: MagicPwaConfig): Record<string, unknown
   const { framework } = resolveTemplateLayers(config.template);
   const dependencies: Record<string, string> = {};
   const devDependencies: Record<string, string> = {
-    "@involvex/magic-pwa": "^0.1.3",
+    "@involvex/magic-pwa": "^0.2.0",
     // Expo SDK 58 still ships with TypeScript 5.x tooling
     typescript: "^5.9.3",
     vite: "^8.4.1",
@@ -92,6 +92,23 @@ export function buildPackageJson(config: MagicPwaConfig): Record<string, unknown
 }
 
 export function buildExpoPackageJson(config: MagicPwaConfig): Record<string, unknown> {
+  const dependencies: Record<string, string> = {
+    expo: "~58.1.1",
+    "expo-constants": "~58.0.16",
+    "expo-haptics": "~58.0.8",
+    "expo-status-bar": "~58.0.5",
+    react: "19.3.0",
+    "react-native": "0.88.1",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-webview": "14.0.1",
+  };
+
+  // Optional loopback server for bundle-mode SPA routing (not Windows-host friendly)
+  if (config.android.staticServer) {
+    dependencies["@dr.pogodin/react-native-fs"] = "^2.41.0";
+    dependencies["@dr.pogodin/react-native-static-server"] = "^0.28.1";
+  }
+
   return {
     name: `${config.slug}-android`,
     version: config.version,
@@ -104,16 +121,7 @@ export function buildExpoPackageJson(config: MagicPwaConfig): Record<string, unk
       android: "expo run:android",
       prebuild: "expo prebuild --platform android",
     },
-    dependencies: {
-      expo: "~58.1.1",
-      "expo-constants": "~58.0.16",
-      "expo-haptics": "~58.0.8",
-      "expo-status-bar": "~58.0.5",
-      react: "19.3.0",
-      "react-native": "0.88.1",
-      "react-native-safe-area-context": "~5.11.1",
-      "react-native-webview": "14.0.1",
-    },
+    dependencies,
     devDependencies: {
       "@types/react": "^19.1.1",
       typescript: "^5.9.3",

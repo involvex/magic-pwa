@@ -36,7 +36,8 @@
 ## Gotchas
 
 - Expo Android scaffold targets **SDK 58** (`expo@~58.1.1`, RN `0.88.1`, React `19.3.0`)
-- Expo **URL** mode works in Expo Go; **bundle** mode needs prebuild / Dev Client and loads `file:///android_asset/web-dist` (no `@dr.pogodin/react-native-static-server` — breaks Windows→Android native builds)
+- Expo **URL** mode works in Expo Go; **bundle** mode needs prebuild / Dev Client and defaults to `file:///android_asset/web-dist`
+- Optional `android.staticServer: true` uses `@dr.pogodin/react-native-static-server` for loopback SPA serving — **not** for Windows→Android native builds (doctor warns; app falls back to file://)
 - `magic-pwa.config.ts` is loaded with Bun; Expo reads only `expo-android/magic.config.json`
 - `--portable` is electron-only and passes `--win portable` without rewriting defaults in the YML permanently (YML is regenerated from config each electron build)
 - Nested `require('./web-dist/index.html')` is intentionally avoided in Expo
@@ -51,7 +52,7 @@
 
 ## Current work
 
-- See [ROADMAP.md](./ROADMAP.md) (loopback static server next; Android URL + Electron Bun install shipped)
+- See [ROADMAP.md](./ROADMAP.md) (share post next; loopback staticServer shipping)
 
 ## Learned preferences
 

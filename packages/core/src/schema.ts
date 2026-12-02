@@ -58,6 +58,13 @@ export const MagicPwaConfigSchema = z.object({
     url: z.string().url().optional(),
     statusBarStyle: z.enum(["auto", "light", "dark"]),
     enableHaptics: z.boolean(),
+    /**
+     * Bundle mode only. When true, Expo shell starts a loopback HTTP server
+     * (SPA-friendly) via `@dr.pogodin/react-native-static-server`.
+     * Native Android builds of that package are not supported on Windows hosts —
+     * keep false there and fall back to `file:///android_asset/web-dist`.
+     */
+    staticServer: z.boolean().default(false),
   }),
 });
 
@@ -123,6 +130,7 @@ export function createDefaultConfig(overrides: {
       url: "http://localhost:5173",
       statusBarStyle: "auto",
       enableHaptics: !isBlank,
+      staticServer: false,
     },
   });
 }

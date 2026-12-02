@@ -29,6 +29,7 @@ Read this when editing config fields, project layout, or target-specific behavio
 | `android.packageName`                     | usually same as `appId`                                                                                |
 | `android.mode`                            | `url` \| `bundle`                                                                                      |
 | `android.url`                             | used in `url` mode (default `http://localhost:5173`; Expo shell rewrites loopback for emulator/device) |
+| `android.staticServer`                    | bundle mode: optional loopback HTTP SPA server (default `false`; macOS/Linux host builds)              |
 | `android.statusBarStyle`                  | `auto` \| `light` \| `dark`                                                                            |
 | `android.enableHaptics`                   | boolean                                                                                                |
 
@@ -79,7 +80,7 @@ magic-pwa doctor
 3. `expo prebuild` for `expo-android` (bin resolved from `expo-android/node_modules`)
 4. Gradle assemble debug APK
 5. Log APK path + `adb install <apk>` — do not execute install
-6. Bundle runtime URI: `file:///android_asset/web-dist/index.html` (no native static-server dep)
+6. Bundle runtime: `file:///android_asset/web-dist` by default; with `staticServer: true`, loopback HTTP + SPA 404→index (falls back to file://)
 
 ## Local monorepo smoke (maintainers)
 

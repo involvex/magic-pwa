@@ -22,6 +22,6 @@ bun run doctor
 - **Web** — Vite + `vite-plugin-pwa` → `dist/web`
 - **Electron** — electron-vite + electron-builder → `dist/electron`
 - **Chrome** — MV3 side panel → `dist/chrome` (load unpacked)
-- **Android** — Expo SDK 58 WebView (`expo-android/`). URL mode works in Expo Go when `bun run dev:web` is up (localhost is rewritten for emulator / Expo LAN IP). Bundle mode needs prebuild / Dev Client and loads `file:///android_asset/web-dist`.
+- **Android** — Expo SDK 58 WebView (`expo-android/`). URL mode works in Expo Go when `bun run dev:web` is up (localhost is rewritten for emulator / Expo LAN IP). Bundle mode needs prebuild / Dev Client (`file://` assets by default; optional `android.staticServer` for loopback SPA on macOS/Linux hosts).
 
 Config: `magic-pwa.config.ts`

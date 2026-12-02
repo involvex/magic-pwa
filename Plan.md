@@ -48,10 +48,10 @@ magic-pwa doctor
 
 ## Android (Expo)
 
-| Mode            | Behavior                                                                                                                                                                                                                |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `url` (default) | WebView loads `android.url` — works in Expo Go                                                                                                                                                                          |
-| `bundle`        | Copy `dist/web` → `expo-android/web-dist` + android assets; prefer loopback static server (`@dr.pogodin/react-native-static-server`); fallback `file:///android_asset/web-dist/index.html`. Needs Dev Client / prebuild |
+| Mode            | Behavior                                                                                                                                                                                                                      |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `url` (default) | WebView loads `android.url` — works in Expo Go                                                                                                                                                                                |
+| `bundle`        | Copy `dist/web` → `expo-android/web-dist` + android assets. Default `file://`. Optional `android.staticServer` → loopback HTTP SPA (`@dr.pogodin/react-native-static-server`, macOS/Linux hosts). Needs Dev Client / prebuild |
 
 Bridge protocol: `READY`, `HAPTIC`, `OPEN_EXTERNAL`, `TOAST` / native `magic-pwa:native` events.
 
