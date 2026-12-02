@@ -1,19 +1,23 @@
 # Share draft (do not post yet)
 
-Short post when you’re ready to announce Magic-PWA publicly.
+Ready to announce when you want — CLI is on npm and the agent skill installs from GitHub.
+**Do not auto-post.** Copy/adapt manually to X, Discord, etc.
 
 ---
 
-**Magic-PWA** — scaffold one React PWA, ship it to Web, Electron, Chrome (MV3), and Android (Expo WebView).
+**Magic-PWA** — scaffold one PWA (React, Vue, or Svelte), ship it to Web, Electron, Chrome (MV3), and Android (Expo WebView).
 
 ```bash
-bunx @involvex/magic-pwa create my-app
+bunx @involvex/magic-pwa create my-app --template basic
+# or: --template blank | vue | svelte
+
 npx skills add https://github.com/involvex/magic-pwa.git
 ```
 
-- Bun CLI + `defineConfig`
+- Bun CLI + `defineConfig` (`@involvex/magic-pwa` on npm)
 - electron-vite + electron-builder (`build:portable` on Windows)
-- Android debug APK prints `adb install` — you run it when ready
+- Android: Expo shell; URL mode for Expo Go, bundle mode for APK — prints `adb install`, you run it
 
 Repo: https://github.com/involvex/magic-pwa  
-Release: https://github.com/involvex/magic-pwa/releases/tag/v0.1.1
+npm: https://www.npmjs.com/package/@involvex/magic-pwa  
+Releases: https://github.com/involvex/magic-pwa/releases

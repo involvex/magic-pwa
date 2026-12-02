@@ -52,7 +52,7 @@
 
 ## Current work
 
-- See [ROADMAP.md](./ROADMAP.md) (share post next; loopback staticServer shipping)
+- See [ROADMAP.md](./ROADMAP.md) (NPM_TOKEN docs next; SHARE.md draft ready, do not auto-post)
 
 ## Learned preferences
 

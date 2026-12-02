@@ -2,12 +2,12 @@
 
 ## Now
 
-- [ ] Share: short post when the CLI is installable via `bunx` / skills add
+- [ ] Document / verify repo `NPM_TOKEN` for Release workflow publishing
 
 ## Later
 
-- [ ] Document / verify repo `NPM_TOKEN` for Release workflow publishing
 - [ ] Vue/Svelte blank variants (`vue-blank` / `svelte-blank`)
+- [ ] Post SHARE.md publicly (manual; draft is ready — do not auto-post)
 
 ## Done
 
@@ -28,3 +28,4 @@
 - [x] Expo Android URL mode: localhost rewrite, Vite LAN host, safe-area-context
 - [x] Bun Electron install: `trustedDependencies` + postinstall; doctor checks binary
 - [x] Optional loopback static server for bundle-mode SPA routing (`android.staticServer`, macOS/Linux hosts)
+- [x] Share draft ready for bunx / skills add (SHARE.md — do not auto-post)
