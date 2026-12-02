@@ -2,13 +2,13 @@
 
 ## Now
 
-- [ ] Changesets / release automation
+- [ ] Extra templates (Vue / Svelte)
 
 ## Later
 
-- [ ] Extra templates (Vue / Svelte)
 - [ ] Optional loopback static server for bundle-mode SPA routing (macOS/Linux hosts)
 - [ ] Share: short post when the CLI is installable via `bunx` / skills add
+- [ ] Add repo `NPM_TOKEN` secret so Release workflow can publish without a local `bun publish`
 
 ## Done
 
@@ -23,3 +23,4 @@
 - [x] Security harden (CI permissions, ReDoS-safe `toKebabCase`, Zod 4.6.7) + publish `0.1.1`
 - [x] E2E Android APK artifact + printed `adb install` only (no static-server native dep; Windows-safe)
 - [x] Publish `0.1.2` (Expo SDK 58, toolchain bumps, author/description, workspaces, Expo CI=1)
+- [x] Changesets / release automation (fixed core+cli, Release workflow, bun publish)
