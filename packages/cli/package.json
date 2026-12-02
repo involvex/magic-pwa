@@ -3,10 +3,11 @@
   "version": "0.1.0",
   "description": "Scaffold and build PWAs for Web, Electron, Chrome, and Expo Android",
   "type": "module",
+  "license": "MIT",
   "bin": {
     "magic-pwa": "./bin/magic-pwa.js"
   },
-  "main": "./src/index.ts",
+  "main": "./src/public-api.ts",
   "types": "./src/public-api.ts",
   "exports": {
     ".": {
@@ -22,7 +23,8 @@
   ],
   "scripts": {
     "dev": "bun src/index.ts",
-    "test": "bun test"
+    "test": "bun test",
+    "pack:dry": "bun pm pack --dry-run"
   },
   "dependencies": {
     "@clack/prompts": "^0.11.0",
@@ -43,5 +45,16 @@
     "vite",
     "scaffold"
   ],
-  "license": "MIT"
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/involvex/magic-pwa.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://github.com/involvex/magic-pwa#readme",
+  "bugs": {
+    "url": "https://github.com/involvex/magic-pwa/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
 }

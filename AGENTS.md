@@ -8,9 +8,11 @@
 - `bun run check` — typecheck (`bun check -b`)
 - `bun test` — run core + cli tests
 - `bun run verify` — fmt:check + lint + check + test
+- `bun run publish:dry` — pack dry-run for core + cli
 - `bun run magic-pwa -- create <name>` — scaffold via local CLI
 - `bun packages/cli/src/index.ts create <name> --template basic`
 - In a generated app: `bun run dev`, `bun run build`, `bun run build:portable`, `bun run doctor`
+- Local smoke (before npm publish): `bun link` core+cli → create app → `"@involvex/magic-pwa": "link:@involvex/magic-pwa"` → `build:web` / `build:electron` (never auto `adb install`)
 
 ## Layout
 
@@ -33,10 +35,12 @@
 - `magic-pwa.config.ts` is loaded with Bun; Expo reads only `expo-android/magic.config.json`
 - `--portable` is electron-only and passes `--win portable` without rewriting defaults in the YML permanently (YML is regenerated from config each electron build)
 - Nested `require('./web-dist/index.html')` is intentionally avoided in Expo
+- Bun installs Windows bins as `node_modules/.bin/*.exe` (not `.cmd`); `resolveLocalBin` prefers `.exe`
+- Pre-publish local apps must use `link:@involvex/magic-pwa` (`file:` breaks on `workspace:*` for core)
 
 ## Current work
 
-- Magic-PWA CLI v0.1 implemented (`create` / `build` / `doctor`); next: publish `@involvex/magic-pwa` and end-to-end electron/android builds on a real machine
+- See [ROADMAP.md](./ROADMAP.md) (publish-prep, CI, local smoke)
 
 ## Learned preferences
 

@@ -1,6 +1,9 @@
 node_modules/
 dist/
 out/
+smoke-e2e/
+*.tgz
+involvex-magic-pwa*.tgz
 *.log
 .DS_Store
 .env

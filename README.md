@@ -2,17 +2,20 @@
 
 Scaffold Progressive Web Apps that ship to **Web**, **Electron** (electron-vite + electron-builder), **Chrome** (MV3 side panel), and **Android** (Expo WebView).
 
-## Quick start
+## Quick start (this repo)
 
 ```bash
 bun install
-bun run magic-pwa -- create my-app --template basic
+bun run link:cli   # also links @involvex/magic-pwa-core
+bun run magic-pwa -- create my-app --template basic --app-id com.example.myapp
 cd my-app
+# until the package is on npm:
+#   "@involvex/magic-pwa": "link:@involvex/magic-pwa"
 bun install
 bun run dev
 ```
 
-Or after publish:
+After publish:
 
 ```bash
 bunx @involvex/magic-pwa create my-app
@@ -20,9 +23,34 @@ bunx @involvex/magic-pwa create my-app
 
 ## Workspace scripts
 
-| Script                   | Purpose               |
-| ------------------------ | --------------------- |
-| `bun test`               | Core + CLI unit tests |
-| `bun run magic-pwa -- …` | Run the local CLI     |
+| Script                     | Purpose                                        |
+| -------------------------- | ---------------------------------------------- |
+| `bun run verify`           | fmt:check + lint + check + test                |
+| `bun run magic-pwa -- …`   | Run the local CLI                              |
+| `bun run publish:dry`      | Dry-run pack for core + cli                    |
+| `bun run publish:packages` | Publish core then cli (manual; needs npm auth) |
 
-See [Plan.md](./Plan.md) and [AGENTS.md](./AGENTS.md) for architecture notes.
+## Local smoke
+
+```bash
+bun install
+bun run verify
+bun link --cwd packages/core
+bun link --cwd packages/cli
+bun run magic-pwa -- create smoke-e2e --template basic --app-id com.example.smoke --no-android
+cd smoke-e2e
+# patch package.json: "@involvex/magic-pwa": "link:@involvex/magic-pwa"
+bun install
+bun run build:web
+bun run build:electron
+# bun run build:android   # only if ANDROID_HOME is set; never auto adb install
+cd .. && rm -rf smoke-e2e
+```
+
+Expect `dist/web/` and `dist/electron/` under `smoke-e2e/`.
+
+## Docs
+
+- [ROADMAP.md](./ROADMAP.md) — Now / Later / Done
+- [Plan.md](./Plan.md) — architecture
+- [AGENTS.md](./AGENTS.md) — agent handoff

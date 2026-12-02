@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "description": "Shared config schema and helpers for Magic-PWA",
   "type": "module",
+  "license": "MIT",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "exports": {
@@ -16,12 +17,28 @@
     "src"
   ],
   "scripts": {
-    "test": "bun test"
+    "test": "bun test",
+    "pack:dry": "bun pm pack --dry-run"
   },
   "dependencies": {
     "zod": "^3.25.76"
   },
   "devDependencies": {
     "typescript": "^5.9.3"
+  },
+  "engines": {
+    "bun": ">=1.1.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/involvex/magic-pwa.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/involvex/magic-pwa#readme",
+  "bugs": {
+    "url": "https://github.com/involvex/magic-pwa/issues"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

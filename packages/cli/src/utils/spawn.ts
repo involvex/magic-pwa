@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import { existsSync } from "node:fs";
 import path from "node:path";
 
 export type SpawnPlan = {
@@ -9,17 +10,38 @@ export type SpawnPlan = {
 };
 
 export function resolveLocalBin(projectRoot: string, binName: string): string {
-  const ext = process.platform === "win32" ? ".cmd" : "";
-  return path.join(projectRoot, "node_modules", ".bin", `${binName}${ext}`);
+  const binDir = path.join(projectRoot, "node_modules", ".bin");
+  const candidates =
+    process.platform === "win32"
+      ? [
+          path.join(binDir, `${binName}.exe`),
+          path.join(binDir, `${binName}.cmd`),
+          path.join(binDir, `${binName}.ps1`),
+          path.join(binDir, binName),
+        ]
+      : [path.join(binDir, binName)];
+
+  for (const candidate of candidates) {
+    if (existsSync(candidate)) return candidate;
+  }
+
+  // Fall back to PATH resolution via shell (npx-style name)
+  return binName;
 }
 
 export async function runCommand(plan: SpawnPlan): Promise<void> {
+  const useShell =
+    process.platform === "win32" &&
+    (plan.command.endsWith(".cmd") ||
+      plan.command.endsWith(".bat") ||
+      plan.command === path.basename(plan.command));
+
   await new Promise<void>((resolve, reject) => {
     const child = spawn(plan.command, plan.args, {
       cwd: plan.cwd,
       env: { ...process.env, ...plan.env },
       stdio: "inherit",
-      shell: process.platform === "win32",
+      shell: useShell,
     });
 
     child.on("error", reject);

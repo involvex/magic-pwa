@@ -12,8 +12,10 @@
     "check": "bun check --no-script -b",
     "test": "bun test packages/core packages/cli",
     "magic-pwa": "bun packages/cli/src/index.ts",
-    "link:cli": "bun link --cwd packages/cli",
-    "verify": "bun run fmt:check && bun run lint && bun run check && bun test"
+    "link:cli": "bun link --cwd packages/core && bun link --cwd packages/cli",
+    "verify": "bun run fmt:check && bun run lint && bun run check && bun test",
+    "publish:dry": "bun run --cwd packages/core pack:dry && bun run --cwd packages/cli pack:dry",
+    "publish:packages": "bun publish --cwd packages/core && bun publish --cwd packages/cli"
   },
   "devDependencies": {
     "@types/bun": "latest",
