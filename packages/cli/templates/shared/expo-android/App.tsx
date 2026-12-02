@@ -14,7 +14,6 @@ import {
 import { StatusBar } from "expo-status-bar";
 import * as Haptics from "expo-haptics";
 import { WebView, type WebViewMessageEvent } from "react-native-webview";
-import * as FileSystem from "expo-file-system";
 import config from "./magic.config.json";
 
 type BridgeMessage =
@@ -22,17 +21,6 @@ type BridgeMessage =
   | { type: "HAPTIC"; payload?: "light" | "medium" | "heavy" | "success" }
   | { type: "OPEN_EXTERNAL"; payload?: { url?: string } }
   | { type: "TOAST"; payload?: { message?: string } };
-
-type StaticServerModule = {
-  default: new (
-    port: number,
-    root: string,
-    opts?: { localOnly?: boolean },
-  ) => {
-    start: () => Promise<string>;
-    stop: () => Promise<void>;
-  };
-};
 
 function parseBridgeMessage(raw: string): BridgeMessage | null {
   try {
@@ -46,23 +34,8 @@ function parseBridgeMessage(raw: string): BridgeMessage | null {
   }
 }
 
-async function prepareBundleRoot(): Promise<string | null> {
-  try {
-    // `magic-pwa build android` copies dist/web → expo-android/web-dist,
-    // then native packaging / a post-copy step should place files under
-    // documentDirectory/web-dist for the loopback static server.
-    const dest = `${FileSystem.documentDirectory}web-dist`;
-    const index = await FileSystem.getInfoAsync(`${dest}/index.html`);
-    if (index.exists) return dest;
-    return null;
-  } catch {
-    return null;
-  }
-}
-
 export default function App() {
   const webViewRef = useRef<WebView>(null);
-  const serverRef = useRef<{ stop: () => Promise<void> } | null>(null);
   const [canGoBack, setCanGoBack] = useState(false);
   const [hasError, setHasError] = useState(false);
   const [sourceUri, setSourceUri] = useState<string | null>(
@@ -70,45 +43,15 @@ export default function App() {
   );
 
   useEffect(() => {
-    let cancelled = false;
-
-    async function boot() {
-      if (config.mode === "url" && config.url) {
-        if (!cancelled) setSourceUri(config.url);
-        return;
-      }
-
-      const root = await prepareBundleRoot();
-      if (root) {
-        try {
-          // Dynamic import so URL-mode / Expo Go does not crash when native module is missing
-          const mod = (await import(
-            "@dr.pogodin/react-native-static-server"
-          )) as StaticServerModule;
-          const Server = mod.default;
-          const server = new Server(8791, root, { localOnly: true });
-          const url = await server.start();
-          serverRef.current = server;
-          const localhostUrl = url.replace("127.0.0.1", "localhost");
-          if (!cancelled) setSourceUri(localhostUrl);
-          return;
-        } catch {
-          // fall through to android_asset
-        }
-      }
-
-      // Packaged by magic-pwa build android after prebuild
-      if (!cancelled) {
-        setSourceUri("file:///android_asset/web-dist/index.html");
-      }
+    if (config.mode === "url" && config.url) {
+      setSourceUri(config.url);
+      return;
     }
 
-    void boot();
-
-    return () => {
-      cancelled = true;
-      void serverRef.current?.stop();
-    };
+    // Bundle mode: assets copied by `magic-pwa build android` into android_asset/web-dist.
+    // Avoid @dr.pogodin/react-native-static-server — its lighttpd native build breaks on
+    // Windows host → Android target (and is optional when file:// assets work).
+    setSourceUri("file:///android_asset/web-dist/index.html");
   }, []);
 
   const sendToPwa = useCallback((event: string, data?: unknown) => {
@@ -196,13 +139,11 @@ export default function App() {
       {hasError || !sourceUri ? (
         <View style={styles.fallback}>
           <Text style={styles.fallbackTitle}>
-            {config.mode === "bundle"
-              ? "Bundle not ready"
-              : "Connection failed"}
+            {config.mode === "bundle" ? "Bundle not ready" : "Connection failed"}
           </Text>
           <Text style={styles.fallbackText}>
             {config.mode === "bundle"
-              ? "Run magic-pwa build android, then open a Dev Client (Expo Go cannot host the local static server)."
+              ? "Run magic-pwa build android (bundle mode), then open a Dev Client / installed APK."
               : "The app could not load the configured URL."}
           </Text>
           <TouchableOpacity
@@ -224,6 +165,8 @@ export default function App() {
           javaScriptEnabled
           domStorageEnabled
           originWhitelist={["*"]}
+          allowFileAccess
+          allowingReadAccessToURL="file:///android_asset/web-dist"
           onNavigationStateChange={(navState) => setCanGoBack(navState.canGoBack)}
           onMessage={handleMessage}
           onError={() => setHasError(true)}

@@ -9,20 +9,27 @@ export type SpawnPlan = {
   env?: NodeJS.ProcessEnv;
 };
 
-export function resolveLocalBin(projectRoot: string, binName: string): string {
-  const binDir = path.join(projectRoot, "node_modules", ".bin");
-  const candidates =
-    process.platform === "win32"
-      ? [
-          path.join(binDir, `${binName}.exe`),
-          path.join(binDir, `${binName}.cmd`),
-          path.join(binDir, `${binName}.ps1`),
-          path.join(binDir, binName),
-        ]
-      : [path.join(binDir, binName)];
+export function resolveLocalBin(
+  projectRoot: string,
+  binName: string,
+  ...extraRoots: string[]
+): string {
+  const roots = [projectRoot, ...extraRoots];
+  for (const root of roots) {
+    const binDir = path.join(root, "node_modules", ".bin");
+    const candidates =
+      process.platform === "win32"
+        ? [
+            path.join(binDir, `${binName}.exe`),
+            path.join(binDir, `${binName}.cmd`),
+            path.join(binDir, `${binName}.ps1`),
+            path.join(binDir, binName),
+          ]
+        : [path.join(binDir, binName)];
 
-  for (const candidate of candidates) {
-    if (existsSync(candidate)) return candidate;
+    for (const candidate of candidates) {
+      if (existsSync(candidate)) return candidate;
+    }
   }
 
   // Fall back to PATH resolution via shell (npx-style name)
@@ -84,10 +91,14 @@ export function planElectronBuilder(
 }
 
 export function planExpoPrebuild(projectRoot: string, expoDir: string): SpawnPlan {
+  const expoRoot = path.join(projectRoot, expoDir);
   return {
-    command: resolveLocalBin(projectRoot, "expo"),
-    args: ["prebuild", "--platform", "android", "--non-interactive"],
-    cwd: path.join(projectRoot, expoDir),
+    // With workspaces, expo may be hoisted to the app root or live under expo-android
+    command: resolveLocalBin(expoRoot, "expo", projectRoot),
+    // Expo dropped --non-interactive; CI=1 is the supported non-TTY mode
+    args: ["prebuild", "--platform", "android"],
+    cwd: expoRoot,
+    env: { CI: "1" },
   };
 }
 

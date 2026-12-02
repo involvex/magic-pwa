@@ -23,44 +23,53 @@ export function buildPackageJson(config: MagicPwaConfig): Record<string, unknown
   }
 
   if (config.targets.android) {
-    scripts["dev:android"] = "cd expo-android && expo start";
+    scripts["dev:android"] = "bun run --cwd expo-android start";
     scripts["build:android"] = "magic-pwa build android";
   }
 
   scripts.build = "magic-pwa build";
 
   const dependencies: Record<string, string> = {
-    react: "^19.1.0",
-    "react-dom": "^19.1.0",
+    // Align with Expo SDK 58 (react-native 0.88) when android workspace is enabled
+    react: "^19.3.0",
+    "react-dom": "^19.3.0",
   };
 
   const devDependencies: Record<string, string> = {
-    "@involvex/magic-pwa": "^0.1.0",
+    "@involvex/magic-pwa": "^0.1.1",
     "@types/react": "^19.1.2",
     "@types/react-dom": "^19.1.2",
-    "@vitejs/plugin-react": "^4.4.1",
+    "@vitejs/plugin-react": "^6.3.1",
+    // Expo SDK 58 still ships with TypeScript 5.x tooling
     typescript: "^5.9.3",
-    vite: "^6.3.5",
-    "vite-plugin-pwa": "^1.0.0",
+    vite: "^8.4.1",
+    "vite-plugin-pwa": "^2.0.0",
   };
 
   if (config.targets.electron) {
     dependencies["@electron-toolkit/preload"] = "^3.0.2";
     dependencies["@electron-toolkit/utils"] = "^4.0.0";
-    devDependencies.electron = "^35.2.1";
-    devDependencies["electron-builder"] = "^26.0.12";
-    devDependencies["electron-vite"] = "^3.1.0";
+    devDependencies.electron = "^45.6.0";
+    devDependencies["electron-builder"] = "^26.18.0";
+    devDependencies["electron-vite"] = "^6.0.0";
   }
 
   const pkg: Record<string, unknown> = {
     name: config.slug,
     version: config.version,
     private: true,
+    description: config.description,
+    author: config.author,
     type: "module",
     scripts,
     dependencies,
     devDependencies,
   };
+
+  if (config.targets.android) {
+    // One `bun install` at the app root also installs expo-android
+    pkg.workspaces = ["expo-android"];
+  }
 
   if (config.targets.electron) {
     pkg.main = "./out/main/index.js";
@@ -74,6 +83,8 @@ export function buildExpoPackageJson(config: MagicPwaConfig): Record<string, unk
     name: `${config.slug}-android`,
     version: config.version,
     private: true,
+    description: `${config.description} (Expo Android)`,
+    author: config.author,
     main: "index.js",
     scripts: {
       start: "expo start",
@@ -81,17 +92,15 @@ export function buildExpoPackageJson(config: MagicPwaConfig): Record<string, unk
       prebuild: "expo prebuild --platform android",
     },
     dependencies: {
-      expo: "~53.0.9",
-      "expo-haptics": "~14.1.4",
-      "expo-status-bar": "~2.2.3",
-      "expo-file-system": "~18.1.10",
-      react: "19.0.0",
-      "react-native": "0.79.2",
-      "react-native-webview": "13.13.5",
-      "@dr.pogodin/react-native-static-server": "^0.21.0",
+      expo: "~58.1.1",
+      "expo-haptics": "~58.0.8",
+      "expo-status-bar": "~58.0.5",
+      react: "19.3.0",
+      "react-native": "0.88.1",
+      "react-native-webview": "14.0.1",
     },
     devDependencies: {
-      "@types/react": "~19.0.10",
+      "@types/react": "^19.1.1",
       typescript: "^5.9.3",
     },
   };

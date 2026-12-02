@@ -9,12 +9,14 @@ function printHelp(): void {
 ${pc.bold("magic-pwa")} — scaffold & build multi-target PWAs
 
 ${pc.cyan("Usage:")}
-  magic-pwa create <name> [--template basic|blank] [--app-id com.example.app] [--no-web] [--no-electron] [--no-chrome] [--no-android]
+  magic-pwa create <name> [--template basic|blank] [--app-id com.example.app]
+                         [--author "Name <email>"] [--description "…"]
+                         [--no-web] [--no-electron] [--no-chrome] [--no-android]
   magic-pwa build [web|electron|chrome|android] [--portable]
   magic-pwa doctor
 
 ${pc.cyan("Examples:")}
-  bunx @involvex/magic-pwa create my-app --template basic
+  bunx @involvex/magic-pwa create my-app --template basic --author "Ada <ada@example.com>"
   magic-pwa build electron --portable
   magic-pwa build
 `);

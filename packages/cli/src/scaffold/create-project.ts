@@ -28,7 +28,9 @@ function shouldIncludePath(relativePath: string, targets: TargetFlags): boolean 
 
   if (!targets.electron) {
     if (
+      normalized === "src/main" ||
       normalized.startsWith("src/main/") ||
+      normalized === "src/preload" ||
       normalized.startsWith("src/preload/") ||
       normalized === "electron.vite.config.ts" ||
       normalized === "electron-builder.yml"

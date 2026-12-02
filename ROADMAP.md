@@ -2,12 +2,12 @@
 
 ## Now
 
-- [ ] E2E Android APK artifact + printed `adb install` only
+- [ ] Changesets / release automation
 
 ## Later
 
-- [ ] Changesets / release automation
 - [ ] Extra templates (Vue / Svelte)
+- [ ] Optional loopback static server for bundle-mode SPA routing (macOS/Linux hosts)
 - [ ] Share: short post when the CLI is installable via `bunx` / skills add
 
 ## Done
@@ -21,3 +21,4 @@
 - [x] Agent skill `skills/magic-pwa` for `npx skills add`
 - [x] npm publish `@involvex/magic-pwa-core` + `@involvex/magic-pwa` @0.1.0 + GitHub Release
 - [x] Security harden (CI permissions, ReDoS-safe `toKebabCase`, Zod 4.6.7) + publish `0.1.1`
+- [x] E2E Android APK artifact + printed `adb install` only (no static-server native dep; Windows-safe)

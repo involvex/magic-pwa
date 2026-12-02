@@ -33,6 +33,8 @@ npx skills add https://github.com/involvex/magic-pwa.git
 
 ## Local smoke
 
+### Web + Electron
+
 ```bash
 bun install
 bun run verify
@@ -44,11 +46,27 @@ cd smoke-e2e
 bun install
 bun run build:web
 bun run build:electron
-# bun run build:android   # only if ANDROID_HOME is set; never auto adb install
 cd .. && rm -rf smoke-e2e
 ```
 
 Expect `dist/web/` and `dist/electron/` under `smoke-e2e/`.
+
+### Android (needs `ANDROID_HOME`; never auto `adb install`)
+
+```bash
+bun link --cwd packages/core && bun link --cwd packages/cli
+bun run magic-pwa -- create smoke-android --template blank --app-id com.example.smokeandroid \
+  --author "Smoke <smoke@example.com>" --description "Android smoke" --no-electron --no-chrome
+cd smoke-android
+# "@involvex/magic-pwa": "link:@involvex/magic-pwa"
+bun install   # workspaces → also installs expo-android
+bun run build:android
+# prints: adb install -r "<abs>/dist/android/smoke-android-debug.apk"
+# run that yourself when ready — do not automate device install
+cd .. && rm -rf smoke-android
+```
+
+Expect `dist/android/<slug>-debug.apk`. Bundle mode loads `file:///android_asset/web-dist` (no native static-server dep).
 
 ## Agent skill
 

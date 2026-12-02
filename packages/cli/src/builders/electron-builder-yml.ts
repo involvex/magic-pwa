@@ -37,7 +37,7 @@ dmg:
 linux:
   target:
     - AppImage
-  maintainer: magic-pwa
+  maintainer: ${config.author}
   category: Utility
 appImage:
   artifactName: \${name}-\${version}.\${ext}
