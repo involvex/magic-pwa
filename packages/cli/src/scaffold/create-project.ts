@@ -199,7 +199,12 @@ export function listScaffoldFiles(targets: TargetFlags, template: PwaTemplate): 
     files.push("chrome/manifest.json", "chrome/background.ts", "vite.chrome.config.ts");
   }
   if (targets.android) {
-    files.push("expo-android/App.tsx", "expo-android/app.json", "expo-android/index.js");
+    files.push(
+      "expo-android/App.tsx",
+      "expo-android/resolve-pwa-url.ts",
+      "expo-android/app.json",
+      "expo-android/index.js",
+    );
   }
   if (layers.variant === "basic" && entry.panel) {
     files.push(entry.panel);

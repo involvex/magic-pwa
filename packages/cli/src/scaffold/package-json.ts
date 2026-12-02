@@ -10,12 +10,14 @@ export function buildPackageJson(config: MagicPwaConfig): Record<string, unknown
     scripts.dev = "electron-vite dev";
     scripts["build:electron"] = "magic-pwa build electron";
     scripts["build:portable"] = "magic-pwa build electron --portable";
+    // Bun skips electron's postinstall unless trusted — ensure the binary is present
+    scripts.postinstall = "node node_modules/electron/install.js";
   } else if (config.targets.web) {
-    scripts.dev = "vite --config vite.web.config.ts";
+    scripts.dev = "vite --config vite.web.config.ts --host";
   }
 
   if (config.targets.web) {
-    scripts["dev:web"] = "vite --config vite.web.config.ts";
+    scripts["dev:web"] = "vite --config vite.web.config.ts --host";
     scripts["build:web"] = "magic-pwa build web";
   }
 
@@ -33,7 +35,7 @@ export function buildPackageJson(config: MagicPwaConfig): Record<string, unknown
   const { framework } = resolveTemplateLayers(config.template);
   const dependencies: Record<string, string> = {};
   const devDependencies: Record<string, string> = {
-    "@involvex/magic-pwa": "^0.1.2",
+    "@involvex/magic-pwa": "^0.1.3",
     // Expo SDK 58 still ships with TypeScript 5.x tooling
     typescript: "^5.9.3",
     vite: "^8.4.1",
@@ -82,6 +84,8 @@ export function buildPackageJson(config: MagicPwaConfig): Record<string, unknown
 
   if (config.targets.electron) {
     pkg.main = "./out/main/index.js";
+    // Bun only runs electron's download script when the package is trusted
+    pkg.trustedDependencies = ["electron"];
   }
 
   return pkg;
@@ -102,10 +106,12 @@ export function buildExpoPackageJson(config: MagicPwaConfig): Record<string, unk
     },
     dependencies: {
       expo: "~58.1.1",
+      "expo-constants": "~58.0.16",
       "expo-haptics": "~58.0.8",
       "expo-status-bar": "~58.0.5",
       react: "19.3.0",
       "react-native": "0.88.1",
+      "react-native-safe-area-context": "~5.11.1",
       "react-native-webview": "14.0.1",
     },
     devDependencies: {

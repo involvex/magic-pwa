@@ -6,6 +6,11 @@ import { VitePWA } from "vite-plugin-pwa";
 export default defineConfig({
   root: resolve("src/renderer"),
   base: "./",
+  // Listen on LAN so Expo Android URL mode can reach the PWA from a device/emulator
+  server: {
+    host: true,
+    port: 5173,
+  },
   plugins: [
     vue(),
     VitePWA({

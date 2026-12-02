@@ -57,8 +57,9 @@
 
 - Prefer Bun for the CLI; spawn Node local bins for electron-vite / electron-builder / Expo
 - Do not auto-run `adb install` / monkey / am start on the user's device
+- Electron apps need `trustedDependencies: ["electron"]` (Bun) + `postinstall` install.js; "Electron uninstall" → `node node_modules/electron/install.js`
 
 ## Learned workspace facts
 
 - Repo started as plan-only (`Plan.md`); implementation lives under `packages/`
-- Default Android load mode is `url` → `http://localhost:5173`
+- Default Android load mode is `url` → `http://localhost:5173` (Expo shell rewrites emulator → `10.0.2.2`, device → Expo LAN IP; keep `bun run dev:web --host` running)

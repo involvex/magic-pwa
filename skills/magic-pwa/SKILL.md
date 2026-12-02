@@ -103,7 +103,7 @@ For full field list and layout map, read [reference.md](reference.md).
 1. **PWA plugin only on web** — never add `vite-plugin-pwa` to the Electron renderer config
 2. **Electron layout is electron-vite** — keep `src/main`, `src/preload`, `src/renderer`; do not flatten into a single Vite app
 3. **Android modes**
-   - `url` (default) → loads `android.url` (default `http://localhost:5173`); works in Expo Go
+   - `url` (default) → loads `android.url` (default `http://localhost:5173`); works in Expo Go when `bun run dev:web` is running (emulator → `10.0.2.2`, device → Expo LAN IP)
    - `bundle` → needs prebuild / Dev Client; web assets copied into Expo and loaded via `file:///android_asset/web-dist`
 4. **`--portable`** is electron-only; YML is regenerated each electron build — do not treat hand-edits to `electron-builder.yml` as permanent
 5. **No device actuation** — after Android build, show the printed `adb install` path; leave install to the user

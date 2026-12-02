@@ -78,6 +78,8 @@ describe("scaffold", () => {
     expect(pkg.devDependencies.vite).toBe("^8.4.1");
     expect(pkg.devDependencies.electron).toBe("^45.6.0");
     expect(pkg.devDependencies["electron-vite"]).toBe("^6.0.0");
+    expect(pkg.trustedDependencies).toEqual(["electron"]);
+    expect(pkg.scripts.postinstall).toBe("node node_modules/electron/install.js");
     expect(pkg.workspaces).toBeUndefined();
 
     const main = await readFile(path.join(directory, "src/main/index.ts"), "utf8");
@@ -155,6 +157,8 @@ describe("build planner", () => {
     expect(expoPkg.dependencies["react-native"]).toBe("0.88.1");
     expect(expoPkg.dependencies.react).toBe("19.3.0");
     expect(expoPkg.dependencies["expo-haptics"]).toBe("~58.0.8");
+    expect(expoPkg.dependencies["expo-constants"]).toBe("~58.0.16");
+    expect(expoPkg.dependencies["react-native-safe-area-context"]).toBe("~5.11.1");
     expect(expoPkg.dependencies["react-native-webview"]).toBe("14.0.1");
     expect(expoPkg.dependencies["@dr.pogodin/react-native-static-server"]).toBeUndefined();
   });
