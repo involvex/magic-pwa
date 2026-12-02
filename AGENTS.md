@@ -51,7 +51,7 @@
 
 ## Current work
 
-- See [ROADMAP.md](./ROADMAP.md) (loopback static server next; Vue/Svelte templates shipping)
+- See [ROADMAP.md](./ROADMAP.md) (loopback static server next; Android URL + Electron Bun install shipped)
 
 ## Learned preferences
 

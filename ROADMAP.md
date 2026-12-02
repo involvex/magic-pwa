@@ -26,3 +26,5 @@
 - [x] Changesets / release automation (fixed core+cli, Release workflow, bun publish)
 - [x] `create` auto `git init` (`--no-git`) + optional GitHub Actions CI/Release scaffolds
 - [x] Extra templates (Vue / Svelte) — `--template vue|svelte` with frameworks/ + variants/
+- [x] Expo Android URL mode: localhost rewrite, Vite LAN host, safe-area-context
+- [x] Bun Electron install: `trustedDependencies` + postinstall; doctor checks binary
