@@ -1,6 +1,6 @@
 {
   "name": "@involvex/magic-pwa-core",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Shared config schema and helpers for Magic-PWA",
   "type": "module",
   "license": "MIT",

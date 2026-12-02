@@ -22,12 +22,13 @@ export {
 export { logger } from "./logger";
 
 export function toKebabCase(input: string): string {
-  return input
+  let value = input
     .trim()
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+/, "")
-    .replace(/-+$/, "");
+    .replace(/[^a-z0-9]+/g, "-");
+  while (value.startsWith("-")) value = value.slice(1);
+  while (value.endsWith("-")) value = value.slice(0, -1);
+  return value;
 }
 
 export function toAppId(slug: string, prefix = "com.example"): string {

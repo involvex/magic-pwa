@@ -20,3 +20,4 @@
 - [x] Local smoke: create → build:web → build:electron (Bun `.exe` bins; no `adb install`)
 - [x] Agent skill `skills/magic-pwa` for `npx skills add`
 - [x] npm publish `@involvex/magic-pwa-core` + `@involvex/magic-pwa` @0.1.0 + GitHub Release
+- [x] Security harden (CI permissions, ReDoS-safe `toKebabCase`, Zod 4.6.7) + publish `0.1.1`
