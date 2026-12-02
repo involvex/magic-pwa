@@ -1,0 +1,17 @@
+node_modules/
+dist/
+out/
+release/
+*.log
+.DS_Store
+.env
+.env.local
+.expo/
+expo-android/android/
+expo-android/ios/
+expo-android/web-dist/
+*.apk
+*.aab
+.idea/
+.vscode/
+*.tsbuildinfo

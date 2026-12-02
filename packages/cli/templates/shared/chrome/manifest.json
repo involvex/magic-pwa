@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "{{APP_NAME}}",
+  "description": "{{APP_NAME}} Chrome extension (Magic-PWA)",
+  "version": "0.1.0",
+  "permissions": ["storage", "sidePanel"],
+  "host_permissions": [],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "side_panel": {
+    "default_path": "index.html"
+  },
+  "action": {
+    "default_title": "Open {{APP_NAME}}"
+  }
+}

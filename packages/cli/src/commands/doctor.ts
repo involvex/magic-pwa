@@ -1,0 +1,135 @@
+import { spawnSync } from "node:child_process";
+import { logger, type MagicPwaConfig } from "@involvex/magic-pwa-core";
+import { findProjectRoot, loadProjectConfig, printConfigSummary } from "../utils/config-loader";
+import { pathExists } from "../utils/fs";
+import path from "node:path";
+
+type CheckResult = { name: string; ok: boolean; detail: string };
+
+function which(cmd: string): string | null {
+  const probe = process.platform === "win32" ? "where" : "which";
+  const result = spawnSync(probe, [cmd], { encoding: "utf8" });
+  if (result.status !== 0) return null;
+  const line = (result.stdout || "").split(/\r?\n/).find(Boolean);
+  return line ?? null;
+}
+
+function versionOf(cmd: string, args: string[]): string | null {
+  const result = spawnSync(cmd, args, { encoding: "utf8" });
+  if (result.status !== 0) return null;
+  return (result.stdout || result.stderr || "").trim().split(/\r?\n/)[0] ?? null;
+}
+
+export async function collectDoctorChecks(
+  config: MagicPwaConfig | null,
+  projectRoot: string | null,
+): Promise<CheckResult[]> {
+  const checks: CheckResult[] = [];
+
+  const bunPath = which("bun");
+  checks.push({
+    name: "bun",
+    ok: Boolean(bunPath),
+    detail: bunPath
+      ? `${versionOf("bun", ["--version"]) ?? "?"} @ ${bunPath}`
+      : "not found on PATH",
+  });
+
+  const nodePath = which("node");
+  checks.push({
+    name: "node",
+    ok: Boolean(nodePath),
+    detail: nodePath
+      ? `${versionOf("node", ["--version"]) ?? "?"} @ ${nodePath}`
+      : "not found on PATH (needed for electron-vite / electron-builder)",
+  });
+
+  if (config?.targets.electron && projectRoot) {
+    const electronVite = path.join(projectRoot, "node_modules", "electron-vite");
+    const electronBuilder = path.join(projectRoot, "node_modules", "electron-builder");
+    checks.push({
+      name: "electron-vite",
+      ok: await pathExists(electronVite),
+      detail: (await pathExists(electronVite))
+        ? "installed in project"
+        : "missing — run bun install",
+    });
+    checks.push({
+      name: "electron-builder",
+      ok: await pathExists(electronBuilder),
+      detail: (await pathExists(electronBuilder))
+        ? "installed in project"
+        : "missing — run bun install",
+    });
+  }
+
+  if (config?.targets.android) {
+    const androidHome = process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT;
+    checks.push({
+      name: "ANDROID_HOME",
+      ok: Boolean(androidHome),
+      detail: androidHome ?? "not set (needed for Gradle / APK builds)",
+    });
+
+    const expo = which("expo") || which("npx");
+    checks.push({
+      name: "expo tooling",
+      ok: Boolean(expo),
+      detail: expo
+        ? `resolver available via ${expo}`
+        : "expo / npx not found — install expo in expo-android and use local bin",
+    });
+
+    if (projectRoot) {
+      const expoDir = path.join(projectRoot, "expo-android");
+      checks.push({
+        name: "expo-android/",
+        ok: await pathExists(expoDir),
+        detail: (await pathExists(expoDir))
+          ? "present"
+          : "missing — recreate with android target enabled",
+      });
+    }
+
+    checks.push({
+      name: "adb (informational)",
+      ok: Boolean(which("adb")),
+      detail: which("adb")
+        ? "available — magic-pwa never runs adb install for you"
+        : "not on PATH — install platform-tools if you want to sideload APKs yourself",
+    });
+  }
+
+  return checks;
+}
+
+export async function doctorCommand(_argv: string[]): Promise<void> {
+  let projectRoot: string | null = null;
+  let config: MagicPwaConfig | null = null;
+
+  try {
+    projectRoot = await findProjectRoot();
+    config = await loadProjectConfig(projectRoot);
+    printConfigSummary(config);
+  } catch {
+    logger.warn("No project config found — running environment checks only");
+  }
+
+  const checks = await collectDoctorChecks(config, projectRoot);
+  let failed = 0;
+
+  for (const check of checks) {
+    if (check.ok) logger.success(`${check.name}: ${check.detail}`);
+    else {
+      failed += 1;
+      logger.error(`${check.name}: ${check.detail}`);
+    }
+  }
+
+  if (failed > 0) {
+    process.exitCode = 1;
+    logger.warn(`${failed} check(s) failed`);
+  } else {
+    logger.success("Doctor looks good");
+  }
+}

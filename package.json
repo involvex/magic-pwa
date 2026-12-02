@@ -1,0 +1,22 @@
+{
+  "name": "magic-pwa-monorepo",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "lint": "bun lint --no-script",
+    "lint:fix": "bun lint --no-script --fix",
+    "fmt": "bun fmt --no-script",
+    "fmt:check": "bun fmt --no-script --check",
+    "check": "bun check --no-script -b",
+    "test": "bun test packages/core packages/cli",
+    "magic-pwa": "bun packages/cli/src/index.ts",
+    "link:cli": "bun link --cwd packages/cli",
+    "verify": "bun run fmt:check && bun run lint && bun run check && bun test"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5.9.3"
+  }
+}

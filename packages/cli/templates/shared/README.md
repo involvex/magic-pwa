@@ -1,0 +1,26 @@
+# {{APP_NAME}}
+
+Scaffolded with [`@involvex/magic-pwa`](https://www.npmjs.com/package/@involvex/magic-pwa).
+
+## Scripts
+
+```bash
+bun install
+bun run dev            # electron-vite (or vite if electron disabled)
+bun run dev:web        # web PWA only
+bun run build          # all enabled targets
+bun run build:electron
+bun run build:portable # Windows portable via electron-builder
+bun run build:chrome
+bun run build:android  # prints adb install command; does not install
+bun run doctor
+```
+
+## Targets
+
+- **Web** — Vite + `vite-plugin-pwa` → `dist/web`
+- **Electron** — electron-vite + electron-builder → `dist/electron`
+- **Chrome** — MV3 side panel → `dist/chrome` (load unpacked)
+- **Android** — Expo WebView (`expo-android/`). URL mode works in Expo Go; bundle mode needs prebuild / Dev Client and a loopback static server.
+
+Config: `magic-pwa.config.ts`
