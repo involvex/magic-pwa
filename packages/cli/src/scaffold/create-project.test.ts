@@ -54,6 +54,12 @@ describe("scaffold", () => {
     const pkg = JSON.parse(await readFile(path.join(directory, "package.json"), "utf8"));
     expect(pkg.scripts["build:portable"]).toBe("magic-pwa build electron --portable");
     expect(pkg.scripts["build:chrome"]).toBeUndefined();
+    expect(pkg.description).toContain("Demo App");
+    expect(pkg.author).toBe("Unknown");
+    expect(pkg.devDependencies.vite).toBe("^8.4.1");
+    expect(pkg.devDependencies.electron).toBe("^45.6.0");
+    expect(pkg.devDependencies["electron-vite"]).toBe("^6.0.0");
+    expect(pkg.workspaces).toBeUndefined();
 
     const main = await readFile(path.join(directory, "src/main/index.ts"), "utf8");
     expect(main).toContain("Demo App");
@@ -93,11 +99,34 @@ describe("build planner", () => {
     expect(plans.builder.args).toContain("portable");
   });
 
-  test("planExpoPrebuild resolves expo from expo-android", () => {
+  test("planExpoPrebuild uses CI=1 and no --non-interactive", () => {
     const plan = planExpoPrebuild("/tmp/app", "expo-android");
     expect(plan.cwd.replaceAll("\\", "/")).toBe("/tmp/app/expo-android");
-    expect(plan.args).toEqual(["prebuild", "--platform", "android", "--non-interactive"]);
+    expect(plan.args).toEqual(["prebuild", "--platform", "android"]);
+    expect(plan.env?.CI).toBe("1");
     // falls back to bare name when bin is missing in the fixture path
     expect(plan.command.replaceAll("\\", "/")).toMatch(/expo$/);
+  });
+
+  test("android scaffold enables workspaces", async () => {
+    const root = await mkdtemp(path.join(tmpdir(), "magic-pwa-"));
+    dirs.push(root);
+    const directory = path.join(root, "android-app");
+
+    const config = createDefaultConfig({
+      name: "Android App",
+      slug: "android-app",
+      appId: "com.example.androidapp",
+      template: "blank",
+      author: "Ada <ada@example.com>",
+      description: "Android smoke",
+      targets: { electron: false, chrome: false, web: true, android: true },
+    });
+
+    await createProject({ name: "Android App", directory, config });
+    const pkg = JSON.parse(await readFile(path.join(directory, "package.json"), "utf8"));
+    expect(pkg.workspaces).toEqual(["expo-android"]);
+    expect(pkg.author).toBe("Ada <ada@example.com>");
+    expect(pkg.description).toBe("Android smoke");
   });
 });

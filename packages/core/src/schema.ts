@@ -19,6 +19,8 @@ export const MagicPwaConfigSchema = z.object({
     .string()
     .min(1)
     .regex(/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/i, "appId must be reverse-domain"),
+  description: z.string().min(1),
+  author: z.string().min(1),
   version: z.string().min(1),
   template: PwaTemplateSchema,
   targets: z.object({
@@ -70,6 +72,8 @@ export function createDefaultConfig(overrides: {
   slug: string;
   appId: string;
   template: PwaTemplate;
+  description?: string;
+  author?: string;
   targets?: Partial<MagicPwaConfig["targets"]>;
 }): MagicPwaConfig {
   const targets = {
@@ -86,6 +90,8 @@ export function createDefaultConfig(overrides: {
     name: overrides.name,
     slug: overrides.slug,
     appId: overrides.appId,
+    description: overrides.description ?? `${overrides.name} — multi-target PWA`,
+    author: overrides.author ?? "Unknown",
     version: "0.1.0",
     template: overrides.template,
     targets,

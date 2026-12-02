@@ -37,7 +37,10 @@
 - `--portable` is electron-only and passes `--win portable` without rewriting defaults in the YML permanently (YML is regenerated from config each electron build)
 - Nested `require('./web-dist/index.html')` is intentionally avoided in Expo
 - Bun installs Windows bins as `node_modules/.bin/*.exe` (not `.cmd`); `resolveLocalBin` prefers `.exe`
-- `expo` bin is resolved from `expo-android/node_modules`, not the app root
+- `expo` bin is resolved from `expo-android` then app-root `.bin` (workspaces may hoist)
+- Android-enabled scaffolds set `"workspaces": ["expo-android"]` so one `bun install` covers Expo
+- Expo prebuild uses `CI=1` (not `--non-interactive`)
+- Create prompts / `--author` + `--description` (required by electron-builder package metadata)
 - Pre-publish local apps must use `link:@involvex/magic-pwa` (`file:` breaks on `workspace:*` for core)
 - Android assemble prints `adb install -r …`; never auto-run install/start on devices
 

@@ -14,27 +14,27 @@ function isCancel(value: unknown): boolean {
   return p.isCancel(value);
 }
 
+function readFlag(argv: string[], name: string): string | undefined {
+  const eq = argv.find((a) => a.startsWith(`${name}=`));
+  if (eq) return eq.slice(name.length + 1);
+  const idx = argv.findIndex((a) => a === name);
+  if (idx >= 0 && argv[idx + 1] && !argv[idx + 1]!.startsWith("-")) {
+    return argv[idx + 1];
+  }
+  return undefined;
+}
+
 export async function createCommand(argv: string[]): Promise<void> {
   const positional = argv.filter((a) => !a.startsWith("-"));
   const flags = parseNoTargetFlags(argv);
 
   let templateFlag: PwaTemplate | undefined;
-  const templateIdx = argv.findIndex((a) => a === "--template" || a === "-t");
-  if (templateIdx >= 0 && argv[templateIdx + 1]) {
-    const value = argv[templateIdx + 1];
-    if (value === "basic" || value === "blank") templateFlag = value;
-  }
-  const templateEq = argv.find((a) => a.startsWith("--template="));
-  if (templateEq) {
-    const value = templateEq.split("=")[1];
-    if (value === "basic" || value === "blank") templateFlag = value;
-  }
+  const templateValue = readFlag(argv, "--template") ?? readFlag(argv, "-t");
+  if (templateValue === "basic" || templateValue === "blank") templateFlag = templateValue;
 
-  let appIdFlag: string | undefined;
-  const appIdIdx = argv.findIndex((a) => a === "--app-id");
-  if (appIdIdx >= 0 && argv[appIdIdx + 1]) appIdFlag = argv[appIdIdx + 1];
-  const appIdEq = argv.find((a) => a.startsWith("--app-id="));
-  if (appIdEq) appIdFlag = appIdEq.split("=")[1];
+  const appIdFlag = readFlag(argv, "--app-id");
+  const authorFlag = readFlag(argv, "--author");
+  const descriptionFlag = readFlag(argv, "--description");
 
   p.intro(pc.bgCyan(pc.black(" magic-pwa create ")));
 
@@ -89,11 +89,41 @@ export async function createCommand(argv: string[]): Promise<void> {
     appId = String(appIdAnswer);
   }
 
+  let description = descriptionFlag ?? `${name} — multi-target PWA`;
+  if (!descriptionFlag) {
+    const descriptionAnswer = await p.text({
+      message: "Description",
+      initialValue: description,
+      validate: (v) => (v?.trim() ? undefined : "Description is required (electron-builder)"),
+    });
+    if (isCancel(descriptionAnswer)) {
+      p.cancel("Cancelled");
+      process.exit(0);
+    }
+    description = String(descriptionAnswer).trim();
+  }
+
+  let author = authorFlag ?? "";
+  if (!authorFlag) {
+    const authorAnswer = await p.text({
+      message: "Author (name or Name <email@domain>)",
+      placeholder: "Your Name <you@example.com>",
+      validate: (v) => (v?.trim() ? undefined : "Author is required (electron-builder)"),
+    });
+    if (isCancel(authorAnswer)) {
+      p.cancel("Cancelled");
+      process.exit(0);
+    }
+    author = String(authorAnswer).trim();
+  }
+
   const config = createDefaultConfig({
     name,
     slug,
     appId,
     template,
+    description,
+    author,
     targets: flags,
   });
 

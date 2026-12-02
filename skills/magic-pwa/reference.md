@@ -9,6 +9,8 @@ Read this when editing config fields, project layout, or target-specific behavio
 | `name`                                    | Display name                                         |
 | `slug`                                    | kebab-case                                           |
 | `appId`                                   | reverse-domain (`com.example.app`)                   |
+| `description`                             | package.json / electron-builder summary              |
+| `author`                                  | `Name` or `Name <email>` for package.json            |
 | `version`                                 | semver string                                        |
 | `template`                                | `basic` \| `blank`                                   |
 | `targets.web/electron/chrome/android`     | booleans                                             |

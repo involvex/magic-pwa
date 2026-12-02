@@ -33,10 +33,11 @@ npx skills add https://github.com/involvex/magic-pwa.git
 ## Create a project
 
 ```bash
-bunx @involvex/magic-pwa create <name> --template basic|blank --app-id com.example.app
+bunx @involvex/magic-pwa create <name> --template basic|blank --app-id com.example.app \
+  --author "Name <email@domain>" --description "Short app summary"
 # disable targets: --no-web --no-electron --no-chrome --no-android
 cd <kebab-name>
-bun install
+bun install   # also installs expo-android when android is enabled (workspaces)
 bun run doctor
 bun run dev          # electron-vite when electron enabled; else use dev:web
 ```

@@ -55,11 +55,11 @@ Expect `dist/web/` and `dist/electron/` under `smoke-e2e/`.
 
 ```bash
 bun link --cwd packages/core && bun link --cwd packages/cli
-bun run magic-pwa -- create smoke-android --template blank --app-id com.example.smokeandroid --no-electron --no-chrome
+bun run magic-pwa -- create smoke-android --template blank --app-id com.example.smokeandroid \
+  --author "Smoke <smoke@example.com>" --description "Android smoke" --no-electron --no-chrome
 cd smoke-android
 # "@involvex/magic-pwa": "link:@involvex/magic-pwa"
-bun install
-bun install --cwd expo-android
+bun install   # workspaces → also installs expo-android
 bun run build:android
 # prints: adb install -r "<abs>/dist/android/smoke-android-debug.apk"
 # run that yourself when ready — do not automate device install
