@@ -69,7 +69,7 @@ bunx @involvex/magic-pwa build electron --portable   # Windows portable only
 | web      | `dist/web`                         | `vite-plugin-pwa` on `vite.web.config.ts` only                               |
 | electron | `dist/electron`                    | electron-vite (`src/main`, `src/preload`, `src/renderer`) + electron-builder |
 | chrome   | `dist/chrome`                      | MV3 side panel; load unpacked                                                |
-| android  | APK under `expo-android/…/outputs` | prints `adb install …`; does not install                                     |
+| android  | APK under `expo-android/…/outputs` | Expo SDK 58; prints `adb install …`; does not install                        |
 
 ## Config
 
