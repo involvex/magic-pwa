@@ -2,11 +2,10 @@
 
 ## Now
 
-- [ ] Optional loopback static server for bundle-mode SPA routing (macOS/Linux hosts)
+- [ ] Share: short post when the CLI is installable via `bunx` / skills add
 
 ## Later
 
-- [ ] Share: short post when the CLI is installable via `bunx` / skills add
 - [ ] Document / verify repo `NPM_TOKEN` for Release workflow publishing
 - [ ] Vue/Svelte blank variants (`vue-blank` / `svelte-blank`)
 
@@ -28,3 +27,4 @@
 - [x] Extra templates (Vue / Svelte) — `--template vue|svelte` with frameworks/ + variants/
 - [x] Expo Android URL mode: localhost rewrite, Vite LAN host, safe-area-context
 - [x] Bun Electron install: `trustedDependencies` + postinstall; doctor checks binary
+- [x] Optional loopback static server for bundle-mode SPA routing (`android.staticServer`, macOS/Linux hosts)

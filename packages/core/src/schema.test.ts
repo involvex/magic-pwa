@@ -15,6 +15,16 @@ describe("schema", () => {
     expect(config.targets.electron).toBe(true);
   });
 
+  test("android.staticServer defaults to false", () => {
+    const config = createDefaultConfig({
+      name: "Demo",
+      slug: "demo",
+      appId: "com.example.demo",
+      template: "basic",
+    });
+    expect(config.android.staticServer).toBe(false);
+  });
+
   test("vue and svelte templates parse with basic-style defaults", () => {
     for (const template of ["vue", "svelte"] as const) {
       const config = createDefaultConfig({

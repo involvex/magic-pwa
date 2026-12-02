@@ -161,6 +161,38 @@ describe("build planner", () => {
     expect(expoPkg.dependencies["react-native-safe-area-context"]).toBe("~5.11.1");
     expect(expoPkg.dependencies["react-native-webview"]).toBe("14.0.1");
     expect(expoPkg.dependencies["@dr.pogodin/react-native-static-server"]).toBeUndefined();
+    expect(config.android.staticServer).toBe(false);
+  });
+
+  test("staticServer adds native loopback deps to expo package", async () => {
+    const root = await mkdtemp(path.join(tmpdir(), "magic-pwa-"));
+    dirs.push(root);
+    const directory = path.join(root, "static-app");
+
+    const config = createDefaultConfig({
+      name: "Static App",
+      slug: "static-app",
+      appId: "com.example.staticapp",
+      template: "blank",
+      author: "Ada <ada@example.com>",
+      description: "Static server smoke",
+      targets: { electron: false, chrome: false, web: true, android: true },
+    });
+    config.android.mode = "bundle";
+    config.android.staticServer = true;
+
+    await createProject({ name: "Static App", directory, config });
+    const expoPkg = JSON.parse(
+      await readFile(path.join(directory, "expo-android", "package.json"), "utf8"),
+    );
+    expect(expoPkg.dependencies["@dr.pogodin/react-native-static-server"]).toBe("^0.28.1");
+    expect(expoPkg.dependencies["@dr.pogodin/react-native-fs"]).toBe("^2.41.0");
+
+    const magic = JSON.parse(
+      await readFile(path.join(directory, "expo-android", "magic.config.json"), "utf8"),
+    );
+    expect(magic.staticServer).toBe(true);
+    expect(magic.mode).toBe("bundle");
   });
 
   test("vue template scaffolds Vue deps and App.vue", async () => {

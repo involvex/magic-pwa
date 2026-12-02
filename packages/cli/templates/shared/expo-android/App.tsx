@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -16,12 +16,17 @@ import * as Haptics from "expo-haptics";
 import { WebView, type WebViewMessageEvent } from "react-native-webview";
 import config from "./magic.config.json";
 import { resolvePwaUrl, urlModeHelp } from "./resolve-pwa-url";
+import { BUNDLE_FILE_URI, startBundleUri } from "./start-bundle-uri";
 
 type BridgeMessage =
   | { type: "READY"; payload?: { userAgent?: string } }
   | { type: "HAPTIC"; payload?: "light" | "medium" | "heavy" | "success" }
   | { type: "OPEN_EXTERNAL"; payload?: { url?: string } }
   | { type: "TOAST"; payload?: { message?: string } };
+
+type MagicConfig = typeof config & { staticServer?: boolean };
+
+const magicConfig = config as MagicConfig;
 
 function parseBridgeMessage(raw: string): BridgeMessage | null {
   try {
@@ -37,21 +42,46 @@ function parseBridgeMessage(raw: string): BridgeMessage | null {
 
 export default function App() {
   const webViewRef = useRef<WebView>(null);
+  const stopServerRef = useRef<(() => Promise<void>) | null>(null);
   const [canGoBack, setCanGoBack] = useState(false);
   const [hasError, setHasError] = useState(false);
+  const [booting, setBooting] = useState(magicConfig.mode === "bundle");
+  const [sourceUri, setSourceUri] = useState<string | null>(
+    magicConfig.mode === "url" ? resolvePwaUrl(magicConfig.url ?? null) : null,
+  );
 
-  const configuredUrl = config.mode === "url" ? (config.url ?? null) : null;
-  const resolvedUrl = useMemo(() => {
-    if (config.mode === "url") return resolvePwaUrl(configuredUrl);
-    // Bundle mode: assets copied by `magic-pwa build android` into android_asset/web-dist.
-    return "file:///android_asset/web-dist/index.html";
-  }, [configuredUrl]);
-
-  const [sourceUri, setSourceUri] = useState<string | null>(resolvedUrl);
+  const configuredUrl = magicConfig.mode === "url" ? (magicConfig.url ?? null) : null;
 
   useEffect(() => {
-    setSourceUri(resolvedUrl);
-  }, [resolvedUrl]);
+    let cancelled = false;
+
+    const boot = async () => {
+      if (magicConfig.mode === "url") {
+        setSourceUri(resolvePwaUrl(configuredUrl));
+        setBooting(false);
+        return;
+      }
+
+      setBooting(true);
+      const handle = await startBundleUri(Boolean(magicConfig.staticServer));
+      if (cancelled) {
+        await handle.stop();
+        return;
+      }
+      stopServerRef.current = handle.stop;
+      setSourceUri(handle.uri);
+      setBooting(false);
+    };
+
+    void boot();
+
+    return () => {
+      cancelled = true;
+      const stop = stopServerRef.current;
+      stopServerRef.current = null;
+      if (stop) void stop();
+    };
+  }, [configuredUrl]);
 
   const sendToPwa = useCallback((event: string, data?: unknown) => {
     const jsPayload = JSON.stringify({ event, data });
@@ -84,7 +114,7 @@ export default function App() {
   const handleHaptic = async (
     style: "light" | "medium" | "heavy" | "success" = "light",
   ) => {
-    if (!config.enableHaptics) return;
+    if (!magicConfig.enableHaptics) return;
     try {
       if (style === "success") {
         await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -109,8 +139,9 @@ export default function App() {
       case "READY":
         sendToPwa("bridge-ready", {
           platform: "expo-android",
-          appId: config.appId,
-          version: config.version,
+          appId: magicConfig.appId,
+          version: magicConfig.version,
+          serve: sourceUri?.startsWith("http") ? "loopback" : "file",
         });
         break;
       case "HAPTIC":
@@ -125,7 +156,7 @@ export default function App() {
       }
       case "TOAST":
         if (msg.payload?.message) {
-          Alert.alert(config.name, msg.payload.message);
+          Alert.alert(magicConfig.name, msg.payload.message);
         }
         break;
     }
@@ -133,30 +164,64 @@ export default function App() {
 
   const retry = () => {
     setHasError(false);
-    setSourceUri(resolvedUrl);
-    webViewRef.current?.reload();
+    if (magicConfig.mode === "url") {
+      setSourceUri(resolvePwaUrl(configuredUrl));
+      webViewRef.current?.reload();
+      return;
+    }
+    setBooting(true);
+    void (async () => {
+      if (stopServerRef.current) {
+        await stopServerRef.current();
+        stopServerRef.current = null;
+      }
+      const handle = await startBundleUri(Boolean(magicConfig.staticServer));
+      stopServerRef.current = handle.stop;
+      setSourceUri(handle.uri);
+      setBooting(false);
+    })();
   };
+
+  const showFallback = !booting && (hasError || !sourceUri);
 
   return (
     <SafeAreaProvider>
-      <SafeAreaView style={[styles.container, { backgroundColor: config.backgroundColor }]}>
-        <StatusBar style={config.statusBarStyle as "auto" | "light" | "dark"} />
+      <SafeAreaView
+        style={[styles.container, { backgroundColor: magicConfig.backgroundColor }]}
+      >
+        <StatusBar style={magicConfig.statusBarStyle as "auto" | "light" | "dark"} />
 
-        {hasError || !sourceUri ? (
+        {booting ? (
+          <View style={styles.loading}>
+            <ActivityIndicator size="large" />
+            <Text style={styles.bootText}>
+              {magicConfig.staticServer ? "Starting local PWA server…" : "Loading bundle…"}
+            </Text>
+          </View>
+        ) : null}
+
+        {showFallback ? (
           <View style={styles.fallback}>
             <Text style={styles.fallbackTitle}>
-              {config.mode === "bundle" ? "Bundle not ready" : "Connection failed"}
+              {magicConfig.mode === "bundle" ? "Bundle not ready" : "Connection failed"}
             </Text>
             <Text style={styles.fallbackText}>
-              {config.mode === "bundle"
-                ? "Run magic-pwa build android (bundle mode), then open a Dev Client / installed APK."
-                : urlModeHelp(configuredUrl, sourceUri ?? resolvedUrl)}
+              {magicConfig.mode === "bundle"
+                ? [
+                    "Run magic-pwa build android (bundle mode), then open a Dev Client / installed APK.",
+                    magicConfig.staticServer
+                      ? "staticServer is on — needs macOS/Linux host builds; falls back to file:// if the native server fails."
+                      : `Fallback URI: ${BUNDLE_FILE_URI}`,
+                  ].join("\n")
+                : urlModeHelp(configuredUrl, sourceUri)}
             </Text>
             <TouchableOpacity style={styles.button} onPress={retry}>
               <Text style={styles.buttonText}>Retry</Text>
             </TouchableOpacity>
           </View>
-        ) : (
+        ) : null}
+
+        {!booting && sourceUri && !hasError ? (
           <WebView
             ref={webViewRef}
             source={{ uri: sourceUri }}
@@ -179,7 +244,7 @@ export default function App() {
               </View>
             )}
           />
-        )}
+        ) : null}
       </SafeAreaView>
     </SafeAreaProvider>
   );
@@ -192,7 +257,9 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
     alignItems: "center",
     justifyContent: "center",
+    gap: 12,
   },
+  bootText: { color: "#cbd5e1", fontSize: 13 },
   fallback: {
     flex: 1,
     alignItems: "center",

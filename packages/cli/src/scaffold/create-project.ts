@@ -123,6 +123,7 @@ export async function createProject(options: CreateOptions): Promise<string[]> {
       url: config.android.url ?? null,
       statusBarStyle: config.android.statusBarStyle,
       enableHaptics: config.android.enableHaptics,
+      staticServer: config.android.staticServer,
       themeColor: config.pwa.themeColor,
       backgroundColor: config.pwa.backgroundColor,
     };
@@ -202,6 +203,7 @@ export function listScaffoldFiles(targets: TargetFlags, template: PwaTemplate): 
     files.push(
       "expo-android/App.tsx",
       "expo-android/resolve-pwa-url.ts",
+      "expo-android/start-bundle-uri.ts",
       "expo-android/app.json",
       "expo-android/index.js",
     );

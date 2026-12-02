@@ -108,6 +108,17 @@ export async function collectDoctorChecks(
         ? "available — magic-pwa never runs adb install for you"
         : "not on PATH — install platform-tools if you want to sideload APKs yourself",
     });
+
+    if (config.android.staticServer) {
+      const winHost = process.platform === "win32";
+      checks.push({
+        name: "android.staticServer",
+        ok: !winHost,
+        detail: winHost
+          ? "enabled but host is Windows — @dr.pogodin/react-native-static-server cannot build for Android here; use macOS/Linux or set staticServer: false"
+          : "enabled — loopback SPA server for bundle mode (macOS/Linux host builds)",
+      });
+    }
   }
 
   return checks;

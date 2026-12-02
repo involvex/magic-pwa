@@ -25,6 +25,7 @@ async function writeExpoMagicConfig(projectRoot: string, config: MagicPwaConfig)
     url: config.android.url ?? null,
     statusBarStyle: config.android.statusBarStyle,
     enableHaptics: config.android.enableHaptics,
+    staticServer: config.android.staticServer,
     themeColor: config.pwa.themeColor,
     backgroundColor: config.pwa.backgroundColor,
   };
@@ -95,8 +96,19 @@ export async function buildAndroid(projectRoot: string, config: MagicPwaConfig):
   }
 
   if (config.android.mode === "bundle") {
-    logger.dim(
-      "Bundle mode loads file:///android_asset/web-dist (Dev Client / installed APK; not Expo Go).",
-    );
+    if (config.android.staticServer) {
+      if (process.platform === "win32") {
+        logger.warn(
+          "android.staticServer is enabled but this host is Windows — native static-server builds for Android are unsupported here; the app will fall back to file:// unless you build on macOS/Linux.",
+        );
+      }
+      logger.dim(
+        "Bundle mode prefers loopback HTTP (SPA) via @dr.pogodin/react-native-static-server; falls back to file:///android_asset/web-dist.",
+      );
+    } else {
+      logger.dim(
+        "Bundle mode loads file:///android_asset/web-dist (Dev Client / installed APK; not Expo Go). Set android.staticServer for loopback SPA serving (macOS/Linux hosts).",
+      );
+    }
   }
 }
