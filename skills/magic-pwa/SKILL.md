@@ -41,10 +41,10 @@ bun run doctor
 bun run dev          # electron-vite when electron enabled; else use dev:web
 ```
 
-| Template | Contents |
-| -------- | -------- |
+| Template | Contents                        |
+| -------- | ------------------------------- |
 | `basic`  | Demo UI + platform bridge panel |
-| `blank`  | Minimal shell |
+| `blank`  | Minimal shell                   |
 
 Until npm publish, from a magic-pwa monorepo checkout:
 
@@ -63,12 +63,12 @@ bunx @involvex/magic-pwa build web|electron|chrome|android
 bunx @involvex/magic-pwa build electron --portable   # Windows portable only
 ```
 
-| Target     | Output        | Notes |
-| ---------- | ------------- | ----- |
-| web        | `dist/web`    | `vite-plugin-pwa` on `vite.web.config.ts` only |
-| electron   | `dist/electron` | electron-vite (`src/main`, `src/preload`, `src/renderer`) + electron-builder |
-| chrome     | `dist/chrome` | MV3 side panel; load unpacked |
-| android    | APK under `expo-android/…/outputs` | prints `adb install …`; does not install |
+| Target   | Output                             | Notes                                                                        |
+| -------- | ---------------------------------- | ---------------------------------------------------------------------------- |
+| web      | `dist/web`                         | `vite-plugin-pwa` on `vite.web.config.ts` only                               |
+| electron | `dist/electron`                    | electron-vite (`src/main`, `src/preload`, `src/renderer`) + electron-builder |
+| chrome   | `dist/chrome`                      | MV3 side panel; load unpacked                                                |
+| android  | APK under `expo-android/…/outputs` | prints `adb install …`; does not install                                     |
 
 ## Config
 

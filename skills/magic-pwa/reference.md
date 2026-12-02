@@ -4,31 +4,31 @@ Read this when editing config fields, project layout, or target-specific behavio
 
 ## `defineConfig` fields
 
-| Path | Type / notes |
-| ---- | ------------ |
-| `name` | Display name |
-| `slug` | kebab-case |
-| `appId` | reverse-domain (`com.example.app`) |
-| `version` | semver string |
-| `template` | `basic` \| `blank` |
-| `targets.web/electron/chrome/android` | booleans |
-| `pwa.startUrl` | default `/` |
-| `pwa.display` | `standalone` \| `minimal-ui` \| `fullscreen` |
-| `pwa.themeColor` / `backgroundColor` | CSS colors |
-| `pwa.outDir` | default `dist/web` |
-| `electron.outDir` | default `dist/electron` |
-| `electron.windowTitle`, `width`, `height` | window defaults |
-| `electron.minWidth` / `minHeight` | optional |
-| `electron.loadUrl` | optional URL override |
-| `chrome.outDir` | default `dist/chrome` |
-| `chrome.manifestVersion` | always `3` |
-| `chrome.permissions` / `hostPermissions` | string arrays |
-| `android.outDir` | default `dist/android` |
-| `android.packageName` | usually same as `appId` |
-| `android.mode` | `url` \| `bundle` |
-| `android.url` | used in `url` mode (default `http://localhost:5173`) |
-| `android.statusBarStyle` | `auto` \| `light` \| `dark` |
-| `android.enableHaptics` | boolean |
+| Path                                      | Type / notes                                         |
+| ----------------------------------------- | ---------------------------------------------------- |
+| `name`                                    | Display name                                         |
+| `slug`                                    | kebab-case                                           |
+| `appId`                                   | reverse-domain (`com.example.app`)                   |
+| `version`                                 | semver string                                        |
+| `template`                                | `basic` \| `blank`                                   |
+| `targets.web/electron/chrome/android`     | booleans                                             |
+| `pwa.startUrl`                            | default `/`                                          |
+| `pwa.display`                             | `standalone` \| `minimal-ui` \| `fullscreen`         |
+| `pwa.themeColor` / `backgroundColor`      | CSS colors                                           |
+| `pwa.outDir`                              | default `dist/web`                                   |
+| `electron.outDir`                         | default `dist/electron`                              |
+| `electron.windowTitle`, `width`, `height` | window defaults                                      |
+| `electron.minWidth` / `minHeight`         | optional                                             |
+| `electron.loadUrl`                        | optional URL override                                |
+| `chrome.outDir`                           | default `dist/chrome`                                |
+| `chrome.manifestVersion`                  | always `3`                                           |
+| `chrome.permissions` / `hostPermissions`  | string arrays                                        |
+| `android.outDir`                          | default `dist/android`                               |
+| `android.packageName`                     | usually same as `appId`                              |
+| `android.mode`                            | `url` \| `bundle`                                    |
+| `android.url`                             | used in `url` mode (default `http://localhost:5173`) |
+| `android.statusBarStyle`                  | `auto` \| `light` \| `dark`                          |
+| `android.enableHaptics`                   | boolean                                              |
 
 Defaults come from `createDefaultConfig` in `@involvex/magic-pwa-core`.
 
@@ -88,7 +88,7 @@ bun install && bun run build:web && bun run build:electron
 
 ## Packages in the upstream repo
 
-| Package | npm name | Role |
-| ------- | -------- | ---- |
-| `packages/core` | `@involvex/magic-pwa-core` | Zod schema, `defineConfig`, target helpers |
-| `packages/cli` | `@involvex/magic-pwa` | bin + scaffold + builders; public API re-exports core |
+| Package         | npm name                   | Role                                                  |
+| --------------- | -------------------------- | ----------------------------------------------------- |
+| `packages/core` | `@involvex/magic-pwa-core` | Zod schema, `defineConfig`, target helpers            |
+| `packages/cli`  | `@involvex/magic-pwa`      | bin + scaffold + builders; public API re-exports core |
