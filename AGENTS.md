@@ -9,6 +9,8 @@
 - `bun test` — run core + cli tests
 - `bun run verify` — fmt:check + lint + check + test
 - `bun run publish:dry` — pack dry-run for core + cli
+- `bun run changeset` — add a changeset after user-facing work
+- `bun run changeset:version` / `bun run changeset:publish` — used by Release workflow (needs `NPM_TOKEN`)
 - `bun run magic-pwa -- create <name>` — scaffold via local CLI
 - `bun packages/cli/src/index.ts create <name> --template basic`
 - In a generated app: `bun run dev`, `bun run build`, `bun run build:portable`, `bun run doctor`
@@ -47,7 +49,7 @@
 
 ## Current work
 
-- See [ROADMAP.md](./ROADMAP.md) (changesets next; packages published @0.1.2)
+- See [ROADMAP.md](./ROADMAP.md) (Vue/Svelte templates next; packages published @0.1.2)
 
 ## Learned preferences
 

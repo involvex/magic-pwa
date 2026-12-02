@@ -24,12 +24,14 @@ npx skills add https://github.com/involvex/magic-pwa.git
 
 ## Workspace scripts
 
-| Script                     | Purpose                                        |
-| -------------------------- | ---------------------------------------------- |
-| `bun run verify`           | fmt:check + lint + check + test                |
-| `bun run magic-pwa -- …`   | Run the local CLI                              |
-| `bun run publish:dry`      | Dry-run pack for core + cli                    |
-| `bun run publish:packages` | Publish core then cli (manual; needs npm auth) |
+| Script                     | Purpose                                         |
+| -------------------------- | ----------------------------------------------- |
+| `bun run verify`           | fmt:check + lint + check + test                 |
+| `bun run magic-pwa -- …`   | Run the local CLI                               |
+| `bun run publish:dry`      | Dry-run pack for core + cli                     |
+| `bun run publish:packages` | Publish core then cli (manual; needs npm auth)  |
+| `bun run changeset`        | Record a changeset for the next release         |
+| Release workflow           | On `main`: version PR or publish via Changesets |
 
 ## Local smoke
 
