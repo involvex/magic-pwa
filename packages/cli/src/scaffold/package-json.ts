@@ -10,11 +10,11 @@ export function buildPackageJson(config: MagicPwaConfig): Record<string, unknown
     scripts["build:electron"] = "magic-pwa build electron";
     scripts["build:portable"] = "magic-pwa build electron --portable";
   } else if (config.targets.web) {
-    scripts.dev = "vite --config vite.web.config.ts";
+    scripts.dev = "vite --config vite.web.config.ts --host";
   }
 
   if (config.targets.web) {
-    scripts["dev:web"] = "vite --config vite.web.config.ts";
+    scripts["dev:web"] = "vite --config vite.web.config.ts --host";
     scripts["build:web"] = "magic-pwa build web";
   }
 
@@ -93,10 +93,12 @@ export function buildExpoPackageJson(config: MagicPwaConfig): Record<string, unk
     },
     dependencies: {
       expo: "~58.1.1",
+      "expo-constants": "~58.0.16",
       "expo-haptics": "~58.0.8",
       "expo-status-bar": "~58.0.5",
       react: "19.3.0",
       "react-native": "0.88.1",
+      "react-native-safe-area-context": "~5.11.1",
       "react-native-webview": "14.0.1",
     },
     devDependencies: {

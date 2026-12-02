@@ -60,4 +60,4 @@
 ## Learned workspace facts
 
 - Repo started as plan-only (`Plan.md`); implementation lives under `packages/`
-- Default Android load mode is `url` → `http://localhost:5173`
+- Default Android load mode is `url` → `http://localhost:5173` (Expo shell rewrites emulator → `10.0.2.2`, device → Expo LAN IP; keep `bun run dev:web --host` running)

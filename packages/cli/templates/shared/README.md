@@ -7,7 +7,7 @@ Scaffolded with [`@involvex/magic-pwa`](https://www.npmjs.com/package/@involvex/
 ```bash
 bun install
 bun run dev            # electron-vite (or vite if electron disabled)
-bun run dev:web        # web PWA only
+bun run dev:web        # web PWA on LAN (:5173) — needed for Expo Android URL mode
 bun run build          # all enabled targets
 bun run build:electron
 bun run build:portable # Windows portable via electron-builder
@@ -21,6 +21,6 @@ bun run doctor
 - **Web** — Vite + `vite-plugin-pwa` → `dist/web`
 - **Electron** — electron-vite + electron-builder → `dist/electron`
 - **Chrome** — MV3 side panel → `dist/chrome` (load unpacked)
-- **Android** — Expo SDK 58 WebView (`expo-android/`). URL mode works in Expo Go; bundle mode needs prebuild / Dev Client and loads `file:///android_asset/web-dist`.
+- **Android** — Expo SDK 58 WebView (`expo-android/`). URL mode works in Expo Go when `bun run dev:web` is up (localhost is rewritten for emulator / Expo LAN IP). Bundle mode needs prebuild / Dev Client and loads `file:///android_asset/web-dist`.
 
 Config: `magic-pwa.config.ts`
