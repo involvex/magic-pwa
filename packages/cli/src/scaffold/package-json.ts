@@ -35,7 +35,7 @@ export function buildPackageJson(config: MagicPwaConfig): Record<string, unknown
   const { framework } = resolveTemplateLayers(config.template);
   const dependencies: Record<string, string> = {};
   const devDependencies: Record<string, string> = {
-    "@involvex/magic-pwa": "^0.1.2",
+    "@involvex/magic-pwa": "^0.1.3",
     // Expo SDK 58 still ships with TypeScript 5.x tooling
     typescript: "^5.9.3",
     vite: "^8.4.1",
