@@ -6,6 +6,8 @@
 
 ## Later
 
+- [ ] `create` auto-runs `git init` in the new app (skip if already a repo / `--no-git`)
+- [ ] Optional post-create prompts: scaffold GitHub Actions (CI verify, Release/Changesets) — opt-in only
 - [ ] Optional loopback static server for bundle-mode SPA routing (macOS/Linux hosts)
 - [ ] Share: short post when the CLI is installable via `bunx` / skills add
 - [ ] Add repo `NPM_TOKEN` secret so Release workflow can publish without a local `bun publish`
