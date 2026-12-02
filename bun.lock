@@ -12,7 +12,7 @@
     },
     "packages/cli": {
       "name": "@involvex/magic-pwa",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "bin": {
         "magic-pwa": "./bin/magic-pwa.js",
       },
@@ -27,7 +27,7 @@
     },
     "packages/core": {
       "name": "@involvex/magic-pwa-core",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "dependencies": {
         "zod": "^4.6.7",
       },
