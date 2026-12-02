@@ -62,7 +62,7 @@ Variant overlays (`basic` / `blank`) only replace renderer `App.tsx` (and basic 
 ## CLI surface
 
 ```text
-magic-pwa create <name> [--template basic|blank] [--app-id …]
+magic-pwa create <name> [--template basic|blank|vue|svelte] [--app-id …]
                         [--author …] [--description …]
                         [--no-web] [--no-electron] [--no-chrome] [--no-android]
                         [--no-git] [--ci|--no-ci] [--release|--no-release]

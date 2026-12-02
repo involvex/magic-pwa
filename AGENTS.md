@@ -12,7 +12,7 @@
 - `bun run changeset` — add a changeset after user-facing work
 - `bun run changeset:version` / `bun run changeset:publish` — used by Release workflow (needs `NPM_TOKEN`)
 - `bun run magic-pwa -- create <name>` — scaffold via local CLI
-- `bun packages/cli/src/index.ts create <name> --template basic`
+- `bun packages/cli/src/index.ts create <name> --template basic|blank|vue|svelte`
 - In a generated app: `bun run dev`, `bun run build`, `bun run build:portable`, `bun run doctor`
 - Local smoke (before npm publish): `bun link` core+cli → create app → `"@involvex/magic-pwa": "link:@involvex/magic-pwa"` → `build:web` / `build:electron` (never auto `adb install`)
 
@@ -20,8 +20,9 @@
 
 - `packages/core` — Zod schema, `defineConfig`, target helpers
 - `packages/cli` — `magic-pwa` bin, builders, scaffold
-- `packages/cli/templates/shared` — electron-vite + renderer + chrome + expo-android
-- `packages/cli/templates/variants/{basic,blank}` — App UI overlays
+- `packages/cli/templates/shared` — framework-agnostic shell (main/preload/lib/chrome/expo-android)
+- `packages/cli/templates/frameworks/{react,vue,svelte}` — Vite/electron-vite configs + entry
+- `packages/cli/templates/variants/{react,vue,svelte}/{basic,blank}` — App UI overlays
 - `skills/magic-pwa` — agent skill for `npx skills add https://github.com/involvex/magic-pwa.git`
 
 ## Conventions
@@ -50,7 +51,7 @@
 
 ## Current work
 
-- See [ROADMAP.md](./ROADMAP.md) (Vue/Svelte templates next; packages published @0.1.2; create git/workflows shipping)
+- See [ROADMAP.md](./ROADMAP.md) (loopback static server next; Vue/Svelte templates shipping)
 
 ## Learned preferences
 
