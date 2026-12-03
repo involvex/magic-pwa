@@ -121,7 +121,7 @@ export function buildRootPackageJson(
 
   if (config.targets.electron) {
     // Bun only runs electron's download script when the package is trusted
-    pkg.trustedDependencies = ["electron"];
+    pkg.trustedDependencies = ["electron", "electron-winstaller"];
   }
 
   return pkg;

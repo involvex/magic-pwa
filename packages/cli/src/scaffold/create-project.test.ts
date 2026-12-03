@@ -95,7 +95,7 @@ describe("scaffold", () => {
     expect(pkg.description).toContain("Demo App");
     expect(pkg.author).toBe("Unknown");
     expect(pkg.workspaces).toEqual(["apps/*", "packages/*"]);
-    expect(pkg.trustedDependencies).toEqual(["electron"]);
+    expect(pkg.trustedDependencies).toEqual(["electron", "electron-winstaller"]);
     expect(pkg.devDependencies["@involvex/magic-pwa"]).toMatch(/^\^\d+\.\d+\.\d+$/);
     expect(pkg.devDependencies.vite).toBeUndefined();
     expect(pkg.devDependencies.electron).toBeUndefined();
