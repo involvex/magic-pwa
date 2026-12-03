@@ -4,4 +4,33 @@
 2. Merge the changeset markdown with your PR
 3. On `main`, the Release workflow opens a “Version Packages” PR (or publishes when that PR merges)
 
-Publish uses `bun publish` so `workspace:*` is rewritten for npm.
+Publish uses `bun publish` so `workspace:*` is rewritten for npm. Tagging uses `changeset git-tag` (`@scope/name@version`).
+
+## `NPM_TOKEN` (required to publish)
+
+Repo secret used by [`.github/workflows/release.yml`](../.github/workflows/release.yml):
+
+1. npm → Access Tokens → **Granular Access Token** (or classic Automation)
+   - Permission: **Read and write** for `@involvex/magic-pwa` and `@involvex/magic-pwa-core` (or the whole `@involvex` org)
+2. GitHub repo → Settings → Secrets and variables → Actions → `NPM_TOKEN`
+3. Do not commit the token. Do not put it on argv in local shells.
+
+The Release job writes `~/.npmrc` from `NPM_TOKEN` before `changesets/action` runs.
+
+## Verify a publish
+
+After the Version Packages PR merges, wait for the **Release** workflow on `main`, then:
+
+```bash
+# HTTP 200 + version body
+curl -sI "https://registry.npmjs.org/@involvex/magic-pwa/<version>"
+curl -sI "https://registry.npmjs.org/@involvex/magic-pwa-core/<version>"
+
+# dist-tags.latest should match
+npm view @involvex/magic-pwa version
+npm view @involvex/magic-pwa-core version
+```
+
+npm may print “being processed” for a few minutes after a successful `bun publish` — recheck before declaring failure.
+
+Also confirm git tags `@involvex/magic-pwa@<version>` / `@involvex/magic-pwa-core@<version>` (and matching GitHub Releases) appear after the job.
