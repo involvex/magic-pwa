@@ -237,6 +237,8 @@ export function buildMobilePackageJson(
   const x = execBinary(pm);
   const dependencies: Record<string, string> = {
     expo: "~58.1.1",
+    // Cleartext HTTP for LAN URL mode — via plugin, not android.usesCleartextTraffic (invalid in Expo schema)
+    "expo-build-properties": "~58.0.12",
     "expo-constants": "~58.0.16",
     "expo-haptics": "~58.0.8",
     "expo-status-bar": "~58.0.5",

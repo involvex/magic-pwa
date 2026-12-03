@@ -86,7 +86,7 @@ magic-pwa doctor
 
 1. Keep `bun run dev:web` listening on all interfaces (`:5173`)
 2. `magic-pwa dev android` picks a private LAN IPv4 (prefers `192.168.*`), probes the Vite port, writes `apps/mobile/dev-host.json`, then `expo start`
-3. Mobile shell allows cleartext HTTP (`usesCleartextTraffic`) so `http://192.168.x.x:5173` works on device
+3. Mobile shell allows cleartext HTTP via `expo-build-properties` (`usesCleartextTraffic`) so `http://192.168.x.x:5173` works on device
 
 ## Local monorepo smoke (maintainers)
 
