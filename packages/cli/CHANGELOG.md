@@ -1,5 +1,15 @@
 # @involvex/magic-pwa
 
+## 0.5.0
+
+### Minor Changes
+
+- be53cc3: Scaffold generated repos as a Bun workspace (`apps/web|desktop|browser|mobile` + `packages/ui`) and optionally add bun lint/fmt/check + `bunfig.toml` via `--tooling`.
+
+### Patch Changes
+
+- @involvex/magic-pwa-core@0.5.0
+
 ## 0.4.1
 
 ### Patch Changes
