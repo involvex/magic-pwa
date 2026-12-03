@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { MagicPwaConfig } from "@involvex/magic-pwa-core";
+import { execBinary, type PackageManager, runWorkspaceScript } from "../utils/package-manager";
 import { resolveTemplateLayers, type UiFramework } from "./template-map";
 
 /** Match Expo SDK 58 `expo install --check` (apps/mobile). */
@@ -68,23 +69,24 @@ export const TOOLING_SCRIPTS: ToolingScripts = {
 
 export function buildRootPackageJson(
   config: MagicPwaConfig,
-  options: { tooling?: boolean } = {},
+  options: { tooling?: boolean; packageManager?: PackageManager } = {},
 ): Record<string, unknown> {
+  const pm = options.packageManager ?? "bun";
   const scripts: Record<string, string> = {
     doctor: "magic-pwa doctor",
     build: "magic-pwa build",
   };
 
   if (config.targets.electron) {
-    scripts.dev = "bun run --cwd apps/desktop dev";
+    scripts.dev = runWorkspaceScript(pm, "apps/desktop", "dev");
     scripts["build:electron"] = "magic-pwa build electron";
     scripts["build:portable"] = "magic-pwa build electron --portable";
   } else if (config.targets.web) {
-    scripts.dev = "bun run --cwd apps/web dev";
+    scripts.dev = runWorkspaceScript(pm, "apps/web", "dev");
   }
 
   if (config.targets.web) {
-    scripts["dev:web"] = "bun run --cwd apps/web dev";
+    scripts["dev:web"] = runWorkspaceScript(pm, "apps/web", "dev");
     scripts["build:web"] = "magic-pwa build web";
   }
 
@@ -96,10 +98,11 @@ export function buildRootPackageJson(
     scripts["dev:android"] = "magic-pwa dev android";
     scripts["build:android"] = "magic-pwa build android";
     scripts["build:android:release"] = "magic-pwa build android --release";
-    scripts["verify:android"] = "bun run --cwd apps/mobile verify";
+    scripts["verify:android"] = runWorkspaceScript(pm, "apps/mobile", "verify");
   }
 
-  if (options.tooling) {
+  // Bun built-in lint/fmt/check — only meaningful when the project uses Bun
+  if (options.tooling && pm === "bun") {
     Object.assign(scripts, TOOLING_SCRIPTS);
   }
 
@@ -120,7 +123,7 @@ export function buildRootPackageJson(
     },
   };
 
-  if (config.targets.electron) {
+  if (config.targets.electron && pm === "bun") {
     // Bun only runs electron's download script when the package is trusted
     pkg.trustedDependencies = ["electron", "electron-winstaller"];
   }
@@ -226,7 +229,12 @@ export function buildExpoPackageJson(config: MagicPwaConfig): Record<string, unk
   return buildMobilePackageJson(config);
 }
 
-export function buildMobilePackageJson(config: MagicPwaConfig): Record<string, unknown> {
+export function buildMobilePackageJson(
+  config: MagicPwaConfig,
+  options: { packageManager?: PackageManager } = {},
+): Record<string, unknown> {
+  const pm = options.packageManager ?? "bun";
+  const x = execBinary(pm);
   const dependencies: Record<string, string> = {
     expo: "~58.1.1",
     "expo-constants": "~58.0.16",
@@ -256,7 +264,7 @@ export function buildMobilePackageJson(config: MagicPwaConfig): Record<string, u
       android: "expo run:android",
       "android:release": "expo run:android --variant release",
       prebuild: "expo prebuild --platform android",
-      verify: "bunx expo install --fix && bunx expo-doctor --verbose",
+      verify: `${x} expo install --fix && ${x} expo-doctor --verbose`,
     },
     dependencies,
     devDependencies: {

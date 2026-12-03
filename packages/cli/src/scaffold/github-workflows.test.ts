@@ -48,6 +48,25 @@ describe("github workflows", () => {
     expect(yml).toContain("bun run build:web");
   });
 
+  test("CI with npm uses setup-node and npm scripts", () => {
+    const config = createDefaultConfig({
+      name: "Demo",
+      slug: "demo",
+      appId: "com.example.demo",
+      template: "basic",
+      targets: { electron: false, android: false },
+    });
+    const yml = renderAppCiWorkflow(config, { tooling: true, packageManager: "npm" });
+    expect(yml).toContain("actions/setup-node@v4");
+    expect(yml).toContain("npm install");
+    expect(yml).toContain("npm run doctor");
+    expect(yml).toContain("npm run build:web");
+    expect(yml).not.toContain("bun run");
+    expect(yml).not.toContain("oven-sh/setup-bun");
+    // Bun tooling is skipped for non-bun PMs
+    expect(yml).not.toContain("npm run lint");
+  });
+
   test("Release attaches web/chrome artifacts on v* tags", () => {
     const config = createDefaultConfig({
       name: "Demo",

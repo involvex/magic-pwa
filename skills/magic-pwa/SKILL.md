@@ -38,9 +38,11 @@ bunx @involvex/magic-pwa create <name> --template basic|blank|vue|vue-blank|svel
   --author "Name <email@domain>" --description "Short app summary"
 # disable targets: --no-web --no-electron --no-chrome --no-android
 # git / Actions: --no-git  |  --ci / --no-ci  |  --release / --no-release
-# tooling: --tooling / --no-tooling  (bun lint, fmt, check + bunfig.toml; default on)
+# package manager: --pm bun|npm|pnpm|yarn (default bun; prompts in TTY)
+# install: --install / --no-install (TTY default yes; non-TTY default no)
+# tooling: --tooling / --no-tooling  (bun lint, fmt, check + bunfig.toml; default on; Bun only)
 cd <kebab-name>
-bun install   # workspaces: apps/* + packages/*; CLI dep is ^ the creating version
+bun install   # or npm/pnpm/yarn — workspaces: apps/* + packages/*; CLI dep is ^ the creating version
 bun run doctor
 bun run verify:android  # when android enabled: expo install --fix + expo-doctor
 bun run dev          # apps/desktop when electron enabled; else apps/web

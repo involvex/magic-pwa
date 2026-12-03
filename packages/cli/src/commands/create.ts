@@ -11,6 +11,16 @@ import {
 import { createProject } from "../scaffold/create-project";
 import { initGitRepo } from "../scaffold/git-init";
 import { writeGithubWorkflows } from "../scaffold/github-workflows";
+import {
+  installCommand,
+  packageManagerSelectOptions,
+  planInstall,
+  positionalArgs,
+  type PackageManager,
+  readPackageManagerFlag,
+  runScriptCommand,
+} from "../utils/package-manager";
+import { runCommand } from "../utils/spawn";
 
 function isCancel(value: unknown): boolean {
   return p.isCancel(value);
@@ -58,12 +68,30 @@ async function confirmOptIn(
   return Boolean(answered);
 }
 
+async function resolvePackageManager(argv: string[]): Promise<PackageManager> {
+  const fromFlag = readPackageManagerFlag(argv);
+  if (fromFlag) return fromFlag;
+  if (!process.stdin.isTTY) return "bun";
+
+  const answered = await p.select({
+    message: "Package manager",
+    options: packageManagerSelectOptions(),
+    initialValue: "bun",
+  });
+  if (isCancel(answered)) {
+    p.cancel("Cancelled");
+    process.exit(0);
+  }
+  return answered as PackageManager;
+}
+
 export async function createCommand(argv: string[]): Promise<void> {
-  const positional = argv.filter((a) => !a.startsWith("-"));
+  const positional = positionalArgs(argv);
   const flags = parseNoTargetFlags(argv);
   const skipGit = hasFlag(argv, "--no-git");
   const ciMode = resolveOptIn(argv, "--ci", "--no-ci");
   const releaseMode = resolveOptIn(argv, "--release", "--no-release");
+  const installMode = resolveOptIn(argv, "--install", "--no-install");
 
   let templateFlag: PwaTemplate | undefined;
   const templateValue = readFlag(argv, "--template") ?? readFlag(argv, "-t");
@@ -171,16 +199,32 @@ export async function createCommand(argv: string[]): Promise<void> {
     author = String(authorAnswer).trim();
   }
 
+  const packageManager = await resolvePackageManager(argv);
+
   const wantCi = await confirmOptIn("Scaffold GitHub Actions CI workflow?", ciMode);
   const wantRelease = await confirmOptIn(
     "Scaffold GitHub Actions Release workflow (tag v*)?",
     releaseMode,
   );
-  const toolingMode = resolveOptIn(argv, "--tooling", "--no-tooling");
-  const wantTooling = await confirmOptIn("Add bun lint, fmt, and check scripts?", toolingMode, {
-    defaultYes: true,
-    nonTtyDefault: true,
-  });
+
+  let wantTooling = false;
+  if (packageManager === "bun") {
+    const toolingMode = resolveOptIn(argv, "--tooling", "--no-tooling");
+    wantTooling = await confirmOptIn("Add bun lint, fmt, and check scripts?", toolingMode, {
+      defaultYes: true,
+      nonTtyDefault: true,
+    });
+  }
+
+  const wantInstall = await confirmOptIn(
+    `Install dependencies with ${packageManager}?`,
+    installMode,
+    {
+      defaultYes: true,
+      // Non-TTY scaffolds (agents/CI) skip install unless --install
+      nonTtyDefault: false,
+    },
+  );
 
   const config = createDefaultConfig({
     name,
@@ -195,11 +239,18 @@ export async function createCommand(argv: string[]): Promise<void> {
   const s = p.spinner();
   s.start("Scaffolding project…");
   try {
-    const files = await createProject({ name, directory, config, tooling: wantTooling });
+    const files = await createProject({
+      name,
+      directory,
+      config,
+      tooling: wantTooling,
+      packageManager,
+    });
     const workflowFiles = await writeGithubWorkflows(directory, config, {
       ci: wantCi,
       release: wantRelease,
       tooling: wantTooling,
+      packageManager,
     });
     s.stop(`Wrote ${files.length + workflowFiles.length} files`);
   } catch (error) {
@@ -218,11 +269,34 @@ export async function createCommand(argv: string[]): Promise<void> {
     }
   }
 
-  const next = [`cd ${slug}`, "bun install"];
+  let installed = false;
+  if (wantInstall) {
+    const installSpinner = p.spinner();
+    installSpinner.start(`Running ${installCommand(packageManager)}…`);
+    try {
+      await runCommand(planInstall(packageManager, directory));
+      installSpinner.stop("Dependencies installed");
+      installed = true;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      installSpinner.stop(`Install failed: ${message}`);
+      p.log.warn(`Run ${installCommand(packageManager)} yourself inside ${slug}`);
+    }
+  }
+
+  const next = [`cd ${slug}`];
+  if (!installed) {
+    next.push(installCommand(packageManager));
+  }
   if (wantCi || wantRelease) {
     next.push("# push to GitHub to run Actions (CI on main; Release on tag v*)");
   }
-  next.push(config.targets.electron ? "bun run dev" : "bun run dev:web", "bun run build");
+  next.push(
+    config.targets.electron
+      ? runScriptCommand(packageManager, "dev")
+      : runScriptCommand(packageManager, "dev:web"),
+    runScriptCommand(packageManager, "build"),
+  );
 
   p.note(next.join("\n"), "Next steps");
   p.outro(pc.green("Done"));

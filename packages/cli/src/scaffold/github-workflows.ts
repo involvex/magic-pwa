@@ -1,29 +1,70 @@
 import path from "node:path";
 import type { MagicPwaConfig } from "@involvex/magic-pwa-core";
+import { installCommand, type PackageManager, runScriptCommand } from "../utils/package-manager";
 import { writeText } from "../utils/fs";
 
-function toolingSteps(tooling: boolean): string[] {
-  if (!tooling) return [];
+function setupPackageManagerSteps(pm: PackageManager): string[] {
+  switch (pm) {
+    case "bun":
+      return [
+        "      - uses: oven-sh/setup-bun@v2",
+        "        with:",
+        "          bun-version: latest",
+      ];
+    case "npm":
+      return [
+        "      - uses: actions/setup-node@v4",
+        "        with:",
+        "          node-version: lts/*",
+        "          cache: npm",
+      ];
+    case "pnpm":
+      return [
+        "      - uses: pnpm/action-setup@v4",
+        "      - uses: actions/setup-node@v4",
+        "        with:",
+        "          node-version: lts/*",
+        "          cache: pnpm",
+      ];
+    case "yarn":
+      return [
+        "      - uses: actions/setup-node@v4",
+        "        with:",
+        "          node-version: lts/*",
+        "          cache: yarn",
+      ];
+  }
+}
+
+function toolingSteps(tooling: boolean, pm: PackageManager): string[] {
+  if (!tooling || pm !== "bun") return [];
   return [
     "      - name: Format check",
-    "        run: bun run fmt:check",
+    `        run: ${runScriptCommand(pm, "fmt:check")}`,
     "      - name: Lint",
-    "        run: bun run lint",
+    `        run: ${runScriptCommand(pm, "lint")}`,
     "      - name: Typecheck",
-    "        run: bun run check",
+    `        run: ${runScriptCommand(pm, "check")}`,
   ];
 }
 
-function ciBuildSteps(config: MagicPwaConfig, tooling: boolean): string[] {
+function ciBuildSteps(config: MagicPwaConfig, tooling: boolean, pm: PackageManager): string[] {
   const buildSteps: string[] = [];
   if (config.targets.web) {
-    buildSteps.push("      - name: Build web", "        run: bun run build:web");
+    buildSteps.push("      - name: Build web", `        run: ${runScriptCommand(pm, "build:web")}`);
   }
   if (config.targets.chrome) {
-    buildSteps.push("      - name: Build chrome", "        run: bun run build:chrome");
+    buildSteps.push(
+      "      - name: Build chrome",
+      `        run: ${runScriptCommand(pm, "build:chrome")}`,
+    );
   }
 
-  const prefix = ["      - name: Doctor", "        run: bun run doctor", ...toolingSteps(tooling)];
+  const prefix = [
+    "      - name: Doctor",
+    `        run: ${runScriptCommand(pm, "doctor")}`,
+    ...toolingSteps(tooling, pm),
+  ];
 
   // Electron/Android need host SDKs — leave them local; doctor still runs in CI
   if (buildSteps.length === 0) {
@@ -38,9 +79,11 @@ function ciBuildSteps(config: MagicPwaConfig, tooling: boolean): string[] {
 
 export function renderAppCiWorkflow(
   config: MagicPwaConfig,
-  options: { tooling?: boolean } = {},
+  options: { tooling?: boolean; packageManager?: PackageManager } = {},
 ): string {
-  const build = ciBuildSteps(config, Boolean(options.tooling)).join("\n");
+  const pm = options.packageManager ?? "bun";
+  const build = ciBuildSteps(config, Boolean(options.tooling), pm).join("\n");
+  const setup = setupPackageManagerSteps(pm).join("\n");
   return `name: CI
 permissions:
   contents: read
@@ -56,22 +99,30 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: latest
+${setup}
       - name: Install
-        run: bun install
+        run: ${installCommand(pm)}
 ${build}
 `;
 }
 
-export function renderAppReleaseWorkflow(config: MagicPwaConfig): string {
+export function renderAppReleaseWorkflow(
+  config: MagicPwaConfig,
+  options: { packageManager?: PackageManager } = {},
+): string {
+  const pm = options.packageManager ?? "bun";
   const artifactSteps: string[] = [];
   if (config.targets.web) {
-    artifactSteps.push("      - name: Build web", "        run: bun run build:web");
+    artifactSteps.push(
+      "      - name: Build web",
+      `        run: ${runScriptCommand(pm, "build:web")}`,
+    );
   }
   if (config.targets.chrome) {
-    artifactSteps.push("      - name: Build chrome", "        run: bun run build:chrome");
+    artifactSteps.push(
+      "      - name: Build chrome",
+      `        run: ${runScriptCommand(pm, "build:chrome")}`,
+    );
   }
   if (artifactSteps.length === 0) {
     artifactSteps.push(
@@ -89,6 +140,8 @@ export function renderAppReleaseWorkflow(config: MagicPwaConfig): string {
       ? `\n          files: |\n${files.map((f) => `            ${f}`).join("\n")}`
       : "";
 
+  const setup = setupPackageManagerSteps(pm).join("\n");
+
   return `name: Release
 permissions:
   contents: write
@@ -102,11 +155,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: latest
+${setup}
       - name: Install
-        run: bun install
+        run: ${installCommand(pm)}
 ${artifactSteps.join("\n")}
       - name: GitHub Release
         uses: softprops/action-gh-release@v2
@@ -118,20 +169,29 @@ ${artifactSteps.join("\n")}
 export async function writeGithubWorkflows(
   projectRoot: string,
   config: MagicPwaConfig,
-  options: { ci: boolean; release: boolean; tooling?: boolean },
+  options: {
+    ci: boolean;
+    release: boolean;
+    tooling?: boolean;
+    packageManager?: PackageManager;
+  },
 ): Promise<string[]> {
   const written: string[] = [];
+  const pm = options.packageManager ?? "bun";
   if (options.ci) {
     const rel = path.join(".github", "workflows", "ci.yml");
     await writeText(
       path.join(projectRoot, rel),
-      renderAppCiWorkflow(config, { tooling: options.tooling }),
+      renderAppCiWorkflow(config, { tooling: options.tooling, packageManager: pm }),
     );
     written.push(rel.replaceAll("\\", "/"));
   }
   if (options.release) {
     const rel = path.join(".github", "workflows", "release.yml");
-    await writeText(path.join(projectRoot, rel), renderAppReleaseWorkflow(config));
+    await writeText(
+      path.join(projectRoot, rel),
+      renderAppReleaseWorkflow(config, { packageManager: pm }),
+    );
     written.push(rel.replaceAll("\\", "/"));
   }
   return written;
