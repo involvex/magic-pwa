@@ -13,7 +13,8 @@ metadata:
 
 # Magic-PWA
 
-Bun CLI + config that scaffolds one renderer (React, Vue, or Svelte) and builds it for **web**, **Electron**, **Chrome**, and **Android**.
+Bun CLI + config that scaffolds a Bun workspace: shared UI in `packages/ui` and
+shells in `apps/web`, `apps/desktop`, `apps/browser`, and `apps/mobile`.
 
 Package: `@involvex/magic-pwa` (re-exports `defineConfig` from `@involvex/magic-pwa-core`).
 
@@ -37,10 +38,11 @@ bunx @involvex/magic-pwa create <name> --template basic|blank|vue|vue-blank|svel
   --author "Name <email@domain>" --description "Short app summary"
 # disable targets: --no-web --no-electron --no-chrome --no-android
 # git / Actions: --no-git  |  --ci / --no-ci  |  --release / --no-release
+# tooling: --tooling / --no-tooling  (bun lint, fmt, check + bunfig.toml; default on)
 cd <kebab-name>
-bun install   # also installs expo-android when android is enabled (workspaces)
+bun install   # workspaces: apps/* + packages/*
 bun run doctor
-bun run dev          # electron-vite when electron enabled; else use dev:web
+bun run dev          # apps/desktop when electron enabled; else apps/web
 ```
 
 | Template | Contents                              |
@@ -50,7 +52,7 @@ bun run dev          # electron-vite when electron enabled; else use dev:web
 | `vue`    | Vue 3 demo UI + platform bridge       |
 | `svelte` | Svelte 5 demo UI + platform bridge    |
 
-`expo-android` stays React Native + WebView regardless of renderer template.
+`apps/mobile` stays React Native + WebView regardless of renderer template.
 
 Until npm publish, from a magic-pwa monorepo checkout:
 
@@ -69,12 +71,12 @@ bunx @involvex/magic-pwa build web|electron|chrome|android
 bunx @involvex/magic-pwa build electron --portable   # Windows portable only
 ```
 
-| Target   | Output                             | Notes                                                                        |
-| -------- | ---------------------------------- | ---------------------------------------------------------------------------- |
-| web      | `dist/web`                         | `vite-plugin-pwa` on `vite.web.config.ts` only                               |
-| electron | `dist/electron`                    | electron-vite (`src/main`, `src/preload`, `src/renderer`) + electron-builder |
-| chrome   | `dist/chrome`                      | MV3 side panel; load unpacked                                                |
-| android  | APK under `expo-android/…/outputs` | Expo SDK 58; prints `adb install …`; does not install                        |
+| Target   | Output                            | Notes                                                                    |
+| -------- | --------------------------------- | ------------------------------------------------------------------------ |
+| web      | `dist/web`                        | `vite-plugin-pwa` on `apps/web/vite.config.ts` only                      |
+| electron | `dist/electron`                   | electron-vite in `apps/desktop` (main/preload + `packages/ui`) + builder |
+| chrome   | `dist/chrome`                     | MV3 side panel in `apps/browser`; load unpacked                          |
+| android  | APK under `apps/mobile/…/outputs` | Expo SDK 58; prints `adb install …`; does not install                    |
 
 ## Config
 
@@ -94,18 +96,18 @@ export default defineConfig({
 });
 ```
 
-Expo does **not** read `magic-pwa.config.ts`. Builds write `expo-android/magic.config.json`.
+Expo does **not** read `magic-pwa.config.ts`. Builds write `apps/mobile/magic.config.json`.
 
 For full field list and layout map, read [reference.md](reference.md).
 
 ## Hard rules (do not violate)
 
 1. **PWA plugin only on web** — never add `vite-plugin-pwa` to the Electron renderer config
-2. **Electron layout is electron-vite** — keep `src/main`, `src/preload`, `src/renderer`; do not flatten into a single Vite app
+2. **Workspace layout** — keep `packages/ui` shared; `apps/desktop` owns electron-vite main/preload; do not flatten into a single Vite app
 3. **Android modes**
    - `url` (default) → loads `android.url` (default `http://localhost:5173`); works in Expo Go when `bun run dev:web` is running (emulator → `10.0.2.2`, device → Expo LAN IP)
    - `bundle` → needs prebuild / Dev Client; `file:///android_asset/web-dist` by default; `android.staticServer: true` for loopback SPA HTTP (macOS/Linux hosts; Windows falls back to file://)
-4. **`--portable`** is electron-only; YML is regenerated each electron build — do not treat hand-edits to `electron-builder.yml` as permanent
+4. **`--portable`** is electron-only; YML is regenerated each electron build under `apps/desktop/` — do not treat hand-edits as permanent
 5. **No device actuation** — after Android build, show the printed `adb install` path; leave install to the user
 6. **Windows bins** — Bun creates `node_modules/.bin/*.exe` (not `.cmd`); prefer `.exe` when resolving local bins
 
@@ -115,11 +117,13 @@ For full field list and layout map, read [reference.md](reference.md).
 bun run dev / dev:web
 bun run build / build:web / build:electron / build:portable / build:chrome / build:android
 bun run doctor
+# optional tooling:
+bun run lint / fmt / check
 ```
 
 ## Bridge (renderer ↔ Expo)
 
-Shared helpers live under `src/renderer/src/lib/`:
+Shared helpers live under `packages/ui/src/lib/`:
 
 - `postToExpo(type, payload)` — `READY`, `HAPTIC`, `OPEN_EXTERNAL`, `TOAST`
 - `onExpoEvent(name, handler)` / `signalExpoReady()`

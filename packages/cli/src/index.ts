@@ -13,6 +13,7 @@ ${pc.cyan("Usage:")}
                          [--author "Name <email>"] [--description "…"]
                          [--no-web] [--no-electron] [--no-chrome] [--no-android]
                          [--no-git] [--ci|--no-ci] [--release|--no-release]
+                         [--tooling|--no-tooling]
   magic-pwa build [web|electron|chrome|android] [--portable]
   magic-pwa doctor
 

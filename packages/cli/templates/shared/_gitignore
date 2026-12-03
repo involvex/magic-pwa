@@ -7,9 +7,9 @@ release/
 .env
 .env.local
 .expo/
-expo-android/android/
-expo-android/ios/
-expo-android/web-dist/
+apps/mobile/android/
+apps/mobile/ios/
+apps/mobile/web-dist/
 *.apk
 *.aab
 .idea/

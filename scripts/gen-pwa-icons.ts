@@ -11,7 +11,7 @@ import path from "node:path";
 
 const OUT_DIR = path.resolve(
   import.meta.dir,
-  "../packages/cli/templates/shared/src/renderer/public",
+  "../packages/cli/templates/shared/packages/ui/public",
 );
 
 const BG = { r: 0x0f, g: 0x17, b: 0x2a };

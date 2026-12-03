@@ -33,7 +33,7 @@ export async function copyDir(
     transform?: (relativePath: string, contents: string) => string;
     rename?: (name: string) => string;
     filter?: (relativePath: string) => boolean;
-    /** Project-relative prefix so nested filters see paths like chrome/manifest.json */
+    /** Project-relative prefix so nested filters see paths like apps/browser/manifest.json */
     prefix?: string;
   },
 ): Promise<string[]> {

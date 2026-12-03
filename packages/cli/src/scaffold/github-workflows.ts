@@ -2,29 +2,45 @@ import path from "node:path";
 import type { MagicPwaConfig } from "@involvex/magic-pwa-core";
 import { writeText } from "../utils/fs";
 
-function ciBuildSteps(config: MagicPwaConfig): string[] {
-  const steps: string[] = [];
-  if (config.targets.web) {
-    steps.push("      - name: Build web", "        run: bun run build:web");
-  }
-  if (config.targets.chrome) {
-    steps.push("      - name: Build chrome", "        run: bun run build:chrome");
-  }
-  // Electron/Android need host SDKs — leave them local; doctor still runs in CI
-  if (steps.length === 0) {
-    steps.push(
-      "      - name: Doctor",
-      "        run: bun run doctor",
-      "      - name: Note",
-      "        run: echo 'No web/chrome targets enabled; skipping artifact builds on CI'",
-    );
-    return steps;
-  }
-  return ["      - name: Doctor", "        run: bun run doctor", ...steps];
+function toolingSteps(tooling: boolean): string[] {
+  if (!tooling) return [];
+  return [
+    "      - name: Format check",
+    "        run: bun run fmt:check",
+    "      - name: Lint",
+    "        run: bun run lint",
+    "      - name: Typecheck",
+    "        run: bun run check",
+  ];
 }
 
-export function renderAppCiWorkflow(config: MagicPwaConfig): string {
-  const build = ciBuildSteps(config).join("\n");
+function ciBuildSteps(config: MagicPwaConfig, tooling: boolean): string[] {
+  const buildSteps: string[] = [];
+  if (config.targets.web) {
+    buildSteps.push("      - name: Build web", "        run: bun run build:web");
+  }
+  if (config.targets.chrome) {
+    buildSteps.push("      - name: Build chrome", "        run: bun run build:chrome");
+  }
+
+  const prefix = ["      - name: Doctor", "        run: bun run doctor", ...toolingSteps(tooling)];
+
+  // Electron/Android need host SDKs — leave them local; doctor still runs in CI
+  if (buildSteps.length === 0) {
+    return [
+      ...prefix,
+      "      - name: Note",
+      "        run: echo 'No web/chrome targets enabled; skipping artifact builds on CI'",
+    ];
+  }
+  return [...prefix, ...buildSteps];
+}
+
+export function renderAppCiWorkflow(
+  config: MagicPwaConfig,
+  options: { tooling?: boolean } = {},
+): string {
+  const build = ciBuildSteps(config, Boolean(options.tooling)).join("\n");
   return `name: CI
 permissions:
   contents: read
@@ -102,12 +118,15 @@ ${artifactSteps.join("\n")}
 export async function writeGithubWorkflows(
   projectRoot: string,
   config: MagicPwaConfig,
-  options: { ci: boolean; release: boolean },
+  options: { ci: boolean; release: boolean; tooling?: boolean },
 ): Promise<string[]> {
   const written: string[] = [];
   if (options.ci) {
     const rel = path.join(".github", "workflows", "ci.yml");
-    await writeText(path.join(projectRoot, rel), renderAppCiWorkflow(config));
+    await writeText(
+      path.join(projectRoot, rel),
+      renderAppCiWorkflow(config, { tooling: options.tooling }),
+    );
     written.push(rel.replaceAll("\\", "/"));
   }
   if (options.release) {

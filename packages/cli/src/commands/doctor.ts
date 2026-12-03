@@ -45,31 +45,40 @@ export async function collectDoctorChecks(
   });
 
   if (config?.targets.electron && projectRoot) {
-    const electronVite = path.join(projectRoot, "node_modules", "electron-vite");
-    const electronBuilder = path.join(projectRoot, "node_modules", "electron-builder");
-    const electronPkg = path.join(projectRoot, "node_modules", "electron");
-    const electronPathFile = path.join(electronPkg, "path.txt");
+    const desktopRoot = path.join(projectRoot, "apps", "desktop");
+    const electronVite =
+      (await pathExists(path.join(desktopRoot, "node_modules", "electron-vite"))) ||
+      (await pathExists(path.join(projectRoot, "node_modules", "electron-vite")));
+    const electronBuilder =
+      (await pathExists(path.join(desktopRoot, "node_modules", "electron-builder"))) ||
+      (await pathExists(path.join(projectRoot, "node_modules", "electron-builder")));
+    const electronPathCandidates = [
+      path.join(desktopRoot, "node_modules", "electron", "path.txt"),
+      path.join(projectRoot, "node_modules", "electron", "path.txt"),
+    ];
+    let electronPathFile: string | null = null;
+    for (const candidate of electronPathCandidates) {
+      if (await pathExists(candidate)) {
+        electronPathFile = candidate;
+        break;
+      }
+    }
     checks.push({
       name: "electron-vite",
-      ok: await pathExists(electronVite),
-      detail: (await pathExists(electronVite))
-        ? "installed in project"
-        : "missing — run bun install",
+      ok: electronVite,
+      detail: electronVite ? "installed in project" : "missing — run bun install",
     });
     checks.push({
       name: "electron-builder",
-      ok: await pathExists(electronBuilder),
-      detail: (await pathExists(electronBuilder))
-        ? "installed in project"
-        : "missing — run bun install",
+      ok: electronBuilder,
+      detail: electronBuilder ? "installed in project" : "missing — run bun install",
     });
-    const electronBinaryOk = await pathExists(electronPathFile);
     checks.push({
       name: "electron binary",
-      ok: electronBinaryOk,
-      detail: electronBinaryOk
+      ok: Boolean(electronPathFile),
+      detail: electronPathFile
         ? "path.txt present (install script ran)"
-        : 'missing — Bun often skips electron postinstall; run: node node_modules/electron/install.js (and add trustedDependencies: ["electron"])',
+        : 'missing — Bun often skips electron postinstall; run: node apps/desktop/node_modules/electron/install.js (and add trustedDependencies: ["electron"] on the repo root)',
     });
   }
 
@@ -87,13 +96,13 @@ export async function collectDoctorChecks(
       ok: Boolean(expo),
       detail: expo
         ? `resolver available via ${expo}`
-        : "expo / npx not found — install expo in expo-android and use local bin",
+        : "expo / npx not found — install expo in apps/mobile and use local bin",
     });
 
     if (projectRoot) {
-      const expoDir = path.join(projectRoot, "expo-android");
+      const expoDir = path.join(projectRoot, "apps", "mobile");
       checks.push({
-        name: "expo-android/",
+        name: "apps/mobile/",
         ok: await pathExists(expoDir),
         detail: (await pathExists(expoDir))
           ? "present"

@@ -29,7 +29,23 @@ describe("github workflows", () => {
     expect(yml).toContain("bun run build:web");
     expect(yml).toContain("bun run build:chrome");
     expect(yml).not.toContain("build:electron");
+    expect(yml).not.toContain("bun run lint");
     expect(yml).toContain("permissions:\n  contents: read");
+  });
+
+  test("CI with tooling adds lint fmt check", () => {
+    const config = createDefaultConfig({
+      name: "Demo",
+      slug: "demo",
+      appId: "com.example.demo",
+      template: "basic",
+      targets: { electron: false, android: false },
+    });
+    const yml = renderAppCiWorkflow(config, { tooling: true });
+    expect(yml).toContain("bun run fmt:check");
+    expect(yml).toContain("bun run lint");
+    expect(yml).toContain("bun run check");
+    expect(yml).toContain("bun run build:web");
   });
 
   test("Release attaches web/chrome artifacts on v* tags", () => {
