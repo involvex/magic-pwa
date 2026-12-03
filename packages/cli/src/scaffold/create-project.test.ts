@@ -96,6 +96,7 @@ describe("scaffold", () => {
     expect(pkg.author).toBe("Unknown");
     expect(pkg.workspaces).toEqual(["apps/*", "packages/*"]);
     expect(pkg.trustedDependencies).toEqual(["electron"]);
+    expect(pkg.devDependencies["@involvex/magic-pwa"]).toMatch(/^\^\d+\.\d+\.\d+$/);
     expect(pkg.devDependencies.vite).toBeUndefined();
     expect(pkg.devDependencies.electron).toBeUndefined();
 
@@ -233,6 +234,9 @@ describe("build planner", () => {
     expect(pkg.author).toBe("Ada <ada@example.com>");
     expect(pkg.description).toBe("Android smoke");
     expect(pkg.scripts["dev:android"]).toBe("bun run --cwd apps/mobile start");
+    expect(pkg.scripts["verify:android"]).toBe("bun run --cwd apps/mobile verify");
+    expect(pkg.devDependencies.typescript).toBe("~6.0.3");
+    expect(pkg.devDependencies["@involvex/magic-pwa"]).toMatch(/^\^\d+\.\d+\.\d+$/);
 
     const expoPkg = JSON.parse(
       await readFile(path.join(directory, "apps/mobile/package.json"), "utf8"),
@@ -246,6 +250,8 @@ describe("build planner", () => {
     expect(expoPkg.dependencies["react-native-safe-area-context"]).toBe("~5.11.1");
     expect(expoPkg.dependencies["react-native-webview"]).toBe("14.0.1");
     expect(expoPkg.dependencies["@dr.pogodin/react-native-static-server"]).toBeUndefined();
+    expect(expoPkg.devDependencies.typescript).toBe("~6.0.3");
+    expect(expoPkg.scripts.verify).toBe("bunx expo install --fix && bunx expo-doctor --verbose");
     expect(config.android.staticServer).toBe(false);
   });
 

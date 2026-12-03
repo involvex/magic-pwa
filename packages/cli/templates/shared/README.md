@@ -26,6 +26,7 @@ bun run build:electron
 bun run build:portable # Windows portable via electron-builder
 bun run build:chrome
 bun run build:android  # prints adb install command; does not install
+bun run verify:android # expo install --fix + expo-doctor (when android enabled)
 bun run doctor
 # Optional (when scaffolding with tooling):
 bun run lint

@@ -37,7 +37,9 @@
 
 ## Gotchas
 
-- Expo Android scaffold targets **SDK 58** (`expo@~58.1.1`, RN `0.88.1`, React `19.3.0`)
+- Expo Android scaffold targets **SDK 58** (`expo@~58.1.1`, RN `0.88.1`, React `19.3.0`); mobile + android-enabled root use `typescript@~6.0.3` for `expo install --check`
+- Scaffolded apps pin `@involvex/magic-pwa` to `^` the creating CLI version (not a hard-coded old range)
+- `apps/mobile` script `verify` runs `bunx expo install --fix && bunx expo-doctor --verbose` (root: `verify:android`)
 - Expo **URL** mode works in Expo Go; **bundle** mode needs prebuild / Dev Client and defaults to `file:///android_asset/web-dist`
 - Optional `android.staticServer: true` uses `@dr.pogodin/react-native-static-server` for loopback SPA serving — **not** for Windows→Android native builds (doctor warns; app falls back to file://)
 - `magic-pwa.config.ts` is loaded with Bun; Expo reads only `apps/mobile/magic.config.json`
