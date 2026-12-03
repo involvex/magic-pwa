@@ -39,7 +39,9 @@ for (const pkg of packages) {
   if (code !== 0) {
     // Race: another Release may have staged/published while we checked.
     if (await isOnRegistry(pkg.name, version)) {
-      console.log(`ok ${pkg.name}@${version} appeared after publish conflict — treating as success`);
+      console.log(
+        `ok ${pkg.name}@${version} appeared after publish conflict — treating as success`,
+      );
       published += 1;
       continue;
     }
