@@ -71,8 +71,13 @@
 - Prefer Bun for the CLI; spawn Node local bins for electron-vite / electron-builder / Expo
 - Do not auto-run `adb install` / monkey / am start on the user's device (except when they run `build:android:release`, which uses Expo’s install/start)
 - Electron apps need root `trustedDependencies: ["electron"]` (Bun) + `apps/desktop` `postinstall` install.js; "Electron uninstall" → `node apps/desktop/node_modules/electron/install.js`
+- Prefer `cursor/` feature branches and draft PRs; do not commit or push directly to `main`
+- Primary development host is Windows; skip Linux/macOS-only verification (e.g. `android.staticServer` smoke) unless asked
 
 ## Learned workspace facts
 
 - Repo started as plan-only (`Plan.md`); implementation lives under `packages/`
 - Default Android load mode is `url` → `http://localhost:5173`; `dev:android` rewrites to LAN via `dev-host.json` (emulator fallback `10.0.2.2`); release APKs always embed `web-dist`
+- Docs site: https://involvex.github.io/magic-pwa/ (`docs/` + `.github/workflows/pages.yml`)
+- Changesets Release may publish npm successfully while GitHub `vX.Y.Z` / `@involvex/*@X.Y.Z` tags or Releases are missing — backfill when that gap appears
+- `build:android:release` copies `*-release.apk` under `dist/android/` after the Expo release run

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "updatedAtMs": 1796326791960,
+  "transcripts": {
+    "5ee9b343-0107-4d58-85b9-2fa670b6a753/5ee9b343-0107-4d58-85b9-2fa670b6a753.jsonl": {
+      "mtimeMs": 1796260699100
+    },
+    "5ee9b343-0107-4d58-85b9-2fa670b6a753/subagents/bfb83485-dbc1-4984-9017-c3fed1cdb3f3.jsonl": {
+      "mtimeMs": 1796258157072
+    },
+    "300ad0e0-a8cb-4657-bd37-e20cded96338/subagents/a6695dc3-ba6a-48ee-9e15-a20ba8f6753a.jsonl": {
+      "mtimeMs": 1796326785295
+    },
+    "5ee9b343-0107-4d58-85b9-2fa670b6a753/subagents/bf31fc0e-40b3-4b2e-b81b-55dc40d3d4a0.jsonl": {
+      "mtimeMs": 1796251626495
+    },
+    "300ad0e0-a8cb-4657-bd37-e20cded96338/300ad0e0-a8cb-4657-bd37-e20cded96338.jsonl": {
+      "mtimeMs": 1796326599306
+    },
+    "300ad0e0-a8cb-4657-bd37-e20cded96338/subagents/a253cdda-8cdb-4af2-b156-6f43974f0a40.jsonl": {
+      "mtimeMs": 1796321031336
+    },
+    "5ff3496f-6814-46d3-b698-98703543c39b/5ff3496f-6814-46d3-b698-98703543c39b.jsonl": {
+      "mtimeMs": 1796287834358
+    }
+  }
+}
