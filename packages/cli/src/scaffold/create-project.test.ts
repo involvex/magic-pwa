@@ -102,6 +102,17 @@ describe("scaffold", () => {
 
     const app = await readFile(path.join(directory, "src/renderer/src/App.tsx"), "utf8");
     expect(app).toContain("PlatformPanel");
+
+    const webCfg = await readFile(path.join(directory, "vite.web.config.ts"), "utf8");
+    expect(webCfg).toContain("pwa-192.png");
+    expect(webCfg).toContain("pwa-512.png");
+    expect(webCfg).toContain('purpose: "any maskable"');
+
+    const pngMagic = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+    const icon192 = await readFile(path.join(directory, "src/renderer/public/pwa-192.png"));
+    expect([...icon192.subarray(0, 8)]).toEqual(pngMagic);
+    const icon512 = await readFile(path.join(directory, "src/renderer/public/pwa-512.png"));
+    expect([...icon512.subarray(0, 8)]).toEqual(pngMagic);
   });
 
   test("applyTokens replaces placeholders", () => {
