@@ -1,5 +1,12 @@
 # @involvex/magic-pwa
 
+## 0.5.1
+
+### Patch Changes
+
+- 3a9df38: Pin scaffolded `@involvex/magic-pwa` to the creating CLI version, align Expo TypeScript to `~6.0.3`, and add `apps/mobile` `verify` (`expo install --fix` + `expo-doctor`).
+- @involvex/magic-pwa-core@0.5.1
+
 ## 0.5.0
 
 ### Minor Changes
