@@ -6,10 +6,12 @@ export {
   createDefaultConfig,
   defineConfig,
   isBlankTemplate,
+  themePalette,
   type BuildTarget,
   type ExpoLoadMode,
   type MagicPwaConfig,
   type PwaTemplate,
+  type ScaffoldTheme,
 } from "./schema";
 
 export {

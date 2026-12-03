@@ -48,10 +48,23 @@ describe("schema", () => {
         template,
       });
       expect(MagicPwaConfigSchema.parse(config).template).toBe(template);
-      expect(config.pwa.themeColor).toBe("#ffffff");
+      expect(config.pwa.themeColor).toBe("#0f172a");
       expect(config.android.enableHaptics).toBe(false);
       expect(config.chrome.permissions).toEqual([]);
     }
+  });
+
+  test("theme light sets light palette and dark status-bar icons", () => {
+    const config = createDefaultConfig({
+      name: "Demo",
+      slug: "demo",
+      appId: "com.example.demo",
+      template: "basic",
+      theme: "light",
+    });
+    expect(config.pwa.themeColor).toBe("#f8fafc");
+    expect(config.pwa.backgroundColor).toBe("#f8fafc");
+    expect(config.android.statusBarStyle).toBe("dark");
   });
 
   test("defineConfig rejects bad slug", () => {

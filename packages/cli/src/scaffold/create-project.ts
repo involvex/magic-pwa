@@ -34,6 +34,7 @@ export type CreateOptions = {
   config: MagicPwaConfig;
   tooling?: boolean;
   packageManager?: PackageManager;
+  theme?: import("@involvex/magic-pwa-core").ScaffoldTheme;
 };
 
 function shouldIncludePath(relativePath: string, targets: TargetFlags): boolean {
@@ -74,7 +75,7 @@ async function writeJson(filePath: string, value: unknown): Promise<void> {
 }
 
 export async function createProject(options: CreateOptions): Promise<string[]> {
-  const { directory, config, tooling = false, packageManager = "bun" } = options;
+  const { directory, config, tooling = false, packageManager = "bun", theme } = options;
   // Bun-only lint/fmt/check — ignore tooling when another PM was chosen
   const useTooling = tooling && packageManager === "bun";
   if (await pathExists(directory)) {
@@ -82,7 +83,7 @@ export async function createProject(options: CreateOptions): Promise<string[]> {
   }
 
   await ensureDir(directory);
-  const tokens = tokensFromConfig(config, packageManager);
+  const tokens = tokensFromConfig(config, packageManager, theme);
   const layers = resolveTemplateLayers(config.template);
   const sharedRoot = path.join(templatesRoot(), "shared");
   const frameworkRoot = path.join(templatesRoot(), "frameworks", layers.framework);
@@ -225,6 +226,8 @@ export function listScaffoldFiles(targets: TargetFlags, template: PwaTemplate): 
     entry.app,
     "packages/ui/src/lib/platform.ts",
     "packages/ui/src/lib/bridge.ts",
+    "packages/ui/src/lib/theme.ts",
+    "packages/ui/src/lib/hash-route.ts",
     "packages/ui/src/styles.css",
     "tsconfig.json",
     "packages/ui/tsconfig.json",

@@ -1,9 +1,13 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+const base = import.meta.env.BASE_URL;
+</script>
 
 <template>
   <main class="app">
+    <img class="mark" :src="`${base}favicon.svg`" width="48" height="48" alt="" />
+    <p class="eyebrow">Magic-PWA</p>
     <h1>{{APP_NAME}}</h1>
-    <p>Blank Magic-PWA shell. Edit <code>src/renderer/src/App.vue</code>.</p>
+    <p>Blank Magic-PWA shell. Edit <code>packages/ui/src/App.vue</code>.</p>
   </main>
 </template>
 
@@ -13,12 +17,28 @@
   margin: 0 auto;
   padding: 3rem 1.5rem;
 }
+.mark {
+  display: block;
+  margin-bottom: 1rem;
+  border-radius: 12px;
+}
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.75rem;
+  color: var(--mp-accent);
+  margin: 0 0 0.5rem;
+}
 h1 {
-  margin-top: 0;
+  margin: 0 0 0.75rem;
+}
+p {
+  color: var(--mp-muted);
 }
 code {
-  background: #1e293b;
+  background: var(--mp-code-bg);
   padding: 0.15rem 0.4rem;
   border-radius: 4px;
+  color: var(--mp-text);
 }
 </style>

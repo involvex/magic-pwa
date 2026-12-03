@@ -357,11 +357,51 @@ describe("build planner", () => {
     const app = await readFile(path.join(directory, "packages/ui/src/App.vue"), "utf8");
     expect(app).toContain("Vue App");
     expect(app).toContain("PlatformPanel");
+    expect(app).toContain("Samples");
+    expect(app).toContain("setHashRoute");
     expect(app).not.toContain("{{APP_NAME}}");
 
     const webCfg = await readFile(path.join(directory, "apps/web/vite.config.ts"), "utf8");
     expect(webCfg).toContain("@vitejs/plugin-vue");
     expect(webCfg).toContain("VitePWA");
+  });
+
+  test("theme light tokens land in html and magic config", async () => {
+    const root = await mkdtemp(path.join(tmpdir(), "magic-pwa-"));
+    dirs.push(root);
+    const directory = path.join(root, "theme-app");
+
+    const config = createDefaultConfig({
+      name: "Theme App",
+      slug: "theme-app",
+      appId: "com.example.themeapp",
+      template: "basic",
+      author: "Ada <ada@example.com>",
+      description: "Theme smoke",
+      theme: "light",
+      targets: { electron: false, chrome: false, android: true },
+    });
+
+    await createProject({ name: "Theme App", directory, config, theme: "light" });
+
+    const html = await readFile(path.join(directory, "packages/ui/index.html"), "utf8");
+    expect(html).toContain('data-theme="light"');
+    expect(html).toContain('content="#f8fafc"');
+    expect(html).not.toContain("{{THEME}}");
+
+    const themeLib = await readFile(path.join(directory, "packages/ui/src/lib/theme.ts"), "utf8");
+    expect(themeLib).toContain('"light"');
+    expect(themeLib).not.toContain("{{THEME}}");
+
+    const magic = JSON.parse(
+      await readFile(path.join(directory, "apps/mobile/magic.config.json"), "utf8"),
+    );
+    expect(magic.backgroundColor).toBe("#f8fafc");
+    expect(magic.statusBarStyle).toBe("dark");
+
+    const appJson = await readFile(path.join(directory, "apps/mobile/app.json"), "utf8");
+    expect(appJson).toContain("./assets/icon.png");
+    expect(appJson).toContain("#f8fafc");
   });
 
   test(

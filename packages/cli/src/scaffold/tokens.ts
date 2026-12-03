@@ -1,4 +1,4 @@
-import type { MagicPwaConfig, PwaTemplate } from "@involvex/magic-pwa-core";
+import type { MagicPwaConfig, PwaTemplate, ScaffoldTheme } from "@involvex/magic-pwa-core";
 import { installCommand, type PackageManager, runScriptCommand } from "../utils/package-manager";
 
 export type ScaffoldTokens = {
@@ -7,6 +7,9 @@ export type ScaffoldTokens = {
   APP_ID: string;
   TEMPLATE: PwaTemplate;
   ANDROID_PACKAGE: string;
+  THEME: ScaffoldTheme;
+  THEME_COLOR: string;
+  BACKGROUND_COLOR: string;
   PM: PackageManager;
   PM_INSTALL: string;
   PM_RUN_DEV: string;
@@ -25,16 +28,27 @@ export type ScaffoldTokens = {
   PM_RUN_CHECK: string;
 };
 
+function inferTheme(config: MagicPwaConfig): ScaffoldTheme {
+  const bg = config.pwa.backgroundColor.toLowerCase();
+  if (bg === "#f8fafc" || bg === "#ffffff" || bg === "#fff") return "light";
+  return "dark";
+}
+
 export function tokensFromConfig(
   config: MagicPwaConfig,
   packageManager: PackageManager = "bun",
+  theme?: ScaffoldTheme,
 ): ScaffoldTokens {
+  const resolvedTheme = theme ?? inferTheme(config);
   return {
     APP_NAME: config.name,
     APP_SLUG: config.slug,
     APP_ID: config.appId,
     TEMPLATE: config.template,
     ANDROID_PACKAGE: config.android.packageName,
+    THEME: resolvedTheme,
+    THEME_COLOR: config.pwa.themeColor,
+    BACKGROUND_COLOR: config.pwa.backgroundColor,
     PM: packageManager,
     PM_INSTALL: installCommand(packageManager),
     PM_RUN_DEV: runScriptCommand(packageManager, "dev"),
@@ -61,6 +75,9 @@ export function applyTokens(input: string, tokens: ScaffoldTokens): string {
     .replaceAll("{{APP_ID}}", tokens.APP_ID)
     .replaceAll("{{TEMPLATE}}", tokens.TEMPLATE)
     .replaceAll("{{ANDROID_PACKAGE}}", tokens.ANDROID_PACKAGE)
+    .replaceAll("{{THEME}}", tokens.THEME)
+    .replaceAll("{{THEME_COLOR}}", tokens.THEME_COLOR)
+    .replaceAll("{{BACKGROUND_COLOR}}", tokens.BACKGROUND_COLOR)
     .replaceAll("{{PM}}", tokens.PM)
     .replaceAll("{{PM_INSTALL}}", tokens.PM_INSTALL)
     .replaceAll("{{PM_RUN_DEV}}", tokens.PM_RUN_DEV)

@@ -7,6 +7,7 @@ import {
   toAppId,
   toKebabCase,
   type PwaTemplate,
+  type ScaffoldTheme,
 } from "@involvex/magic-pwa-core";
 import { createProject } from "../scaffold/create-project";
 import { initGitRepo } from "../scaffold/git-init";
@@ -109,6 +110,11 @@ export async function createCommand(argv: string[]): Promise<void> {
   const appIdFlag = readFlag(argv, "--app-id");
   const authorFlag = readFlag(argv, "--author");
   const descriptionFlag = readFlag(argv, "--description");
+  const themeFlagRaw = readFlag(argv, "--theme");
+  let themeFlag: ScaffoldTheme | undefined;
+  if (themeFlagRaw === "dark" || themeFlagRaw === "light") {
+    themeFlag = themeFlagRaw;
+  }
 
   p.intro(pc.bgCyan(pc.black(" magic-pwa create ")));
 
@@ -199,6 +205,27 @@ export async function createCommand(argv: string[]): Promise<void> {
     author = String(authorAnswer).trim();
   }
 
+  let theme: ScaffoldTheme = themeFlag ?? "dark";
+  if (!themeFlag) {
+    if (process.stdin.isTTY) {
+      const themeAnswer = await p.select({
+        message: "Default UI theme",
+        options: [
+          { value: "dark", label: "Dark", hint: "Slate background" },
+          { value: "light", label: "Light", hint: "Soft light background" },
+        ],
+        initialValue: "dark",
+      });
+      if (isCancel(themeAnswer)) {
+        p.cancel("Cancelled");
+        process.exit(0);
+      }
+      theme = themeAnswer as ScaffoldTheme;
+    } else {
+      theme = "dark";
+    }
+  }
+
   const packageManager = await resolvePackageManager(argv);
 
   const wantCi = await confirmOptIn("Scaffold GitHub Actions CI workflow?", ciMode);
@@ -234,6 +261,7 @@ export async function createCommand(argv: string[]): Promise<void> {
     description,
     author,
     targets: flags,
+    theme,
   });
 
   const s = p.spinner();
@@ -245,6 +273,7 @@ export async function createCommand(argv: string[]): Promise<void> {
       config,
       tooling: wantTooling,
       packageManager,
+      theme,
     });
     const workflowFiles = await writeGithubWorkflows(directory, config, {
       ci: wantCi,
