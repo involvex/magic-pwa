@@ -19,6 +19,13 @@ export async function writeText(filePath: string, contents: string): Promise<voi
   await writeFile(filePath, contents, "utf8");
 }
 
+/** Extensions copied as bytes (skip UTF-8 transform / token replace). */
+const BINARY_EXTENSIONS = new Set([".png", ".ico", ".woff2", ".webp", ".jpg", ".jpeg", ".gif"]);
+
+export function isBinaryTemplatePath(relativePath: string): boolean {
+  return BINARY_EXTENSIONS.has(path.extname(relativePath).toLowerCase());
+}
+
 export async function copyDir(
   src: string,
   dest: string,
@@ -55,7 +62,7 @@ export async function copyDir(
       continue;
     }
 
-    if (options?.transform) {
+    if (options?.transform && !isBinaryTemplatePath(normalized)) {
       const raw = await readFile(from, "utf8");
       await writeText(to, options.transform(normalized, raw));
     } else {

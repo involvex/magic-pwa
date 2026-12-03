@@ -33,3 +33,4 @@ _(empty — pick from Later)_
 - [x] Vue/Svelte blank variants (`--template vue-blank` / `svelte-blank`)
 - [x] GitHub Pages docs site (`docs/` + Pages workflow → involvex.github.io/magic-pwa)
 - [x] Harden Release publish against npm 409 staged races (queue concurrency + skip published versions)
+- [x] Installable web icons (`pwa-192.png` / `pwa-512.png` maskable) + binary-safe scaffold copy

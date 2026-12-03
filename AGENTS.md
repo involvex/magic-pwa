@@ -43,6 +43,7 @@
 - `--portable` is electron-only and passes `--win portable` without rewriting defaults in the YML permanently (YML is regenerated from config each electron build)
 - Nested `require('./web-dist/index.html')` is intentionally avoided in Expo
 - Bun installs Windows bins as `node_modules/.bin/*.exe` (not `.cmd`); `resolveLocalBin` prefers `.exe`
+- Scaffold `copyDir` copies `.png`/`.ico`/`.woff2`/`.webp` as bytes (skips token transform); regenerate icons with `bun scripts/gen-pwa-icons.ts`
 - `expo` bin is resolved from `expo-android` then app-root `.bin` (workspaces may hoist)
 - Android-enabled scaffolds set `"workspaces": ["expo-android"]` so one `bun install` covers Expo
 - Expo prebuild uses `CI=1` (not `--non-interactive`)
