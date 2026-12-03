@@ -20,14 +20,27 @@ export async function inlineWebDistForFileUri(webDistDir: string): Promise<void>
   await writeFile(indexPath, rewritten, "utf8");
 }
 
+/** Replace until stable so nested/malformed tags cannot survive a single pass (CodeQL). */
+function stripAll(input: string, pattern: RegExp): string {
+  let prev = "";
+  let out = input;
+  // Fresh lastIndex each pass — global regexes retain state across replace calls.
+  while (out !== prev) {
+    prev = out;
+    pattern.lastIndex = 0;
+    out = out.replace(pattern, "");
+  }
+  return out;
+}
+
 export async function rewriteHtmlForFileUri(html: string, webDistDir: string): Promise<string> {
   let out = html;
 
   // Drop PWA service worker registration — file:// cannot host a SW and it can
   // steal subsequent navigations if somehow registered.
-  out = out.replace(/<script[^>]*id=["']vite-plugin-pwa:register-sw["'][^>]*><\/script>/gi, "");
-  out = out.replace(/<script[^>]*src=["']\.\/registerSW\.js["'][^>]*><\/script>/gi, "");
-  out = out.replace(/<link[^>]*rel=["']manifest["'][^>]*>/gi, "");
+  out = stripAll(out, /<script[^>]*id=["']vite-plugin-pwa:register-sw["'][^>]*><\/script>/gi);
+  out = stripAll(out, /<script[^>]*src=["']\.\/registerSW\.js["'][^>]*><\/script>/gi);
+  out = stripAll(out, /<link[^>]*rel=["']manifest["'][^>]*>/gi);
 
   // Inline entry stylesheets (Vite emits one or more link[rel=stylesheet]).
   const stylesheetRe =

@@ -76,7 +76,13 @@ function onStroke(
   return false;
 }
 
-function inSpark(px: number, py: number, cx: number, cy: number, size: number): "outer" | "core" | null {
+function inSpark(
+  px: number,
+  py: number,
+  cx: number,
+  cy: number,
+  size: number,
+): "outer" | "core" | null {
   const dx = Math.abs(px - cx);
   const dy = Math.abs(py - cy);
   // Diamond / 4-point star approx
