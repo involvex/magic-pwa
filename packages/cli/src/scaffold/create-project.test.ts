@@ -251,9 +251,7 @@ describe("build planner", () => {
     expect(expoPkg.dependencies["react-native-webview"]).toBe("14.0.1");
     expect(expoPkg.dependencies["@dr.pogodin/react-native-static-server"]).toBeUndefined();
     expect(expoPkg.devDependencies.typescript).toBe("~6.0.3");
-    expect(expoPkg.scripts.verify).toBe(
-      "bunx expo install --fix && bunx expo-doctor --verbose",
-    );
+    expect(expoPkg.scripts.verify).toBe("bunx expo install --fix && bunx expo-doctor --verbose");
     expect(config.android.staticServer).toBe(false);
   });
 
