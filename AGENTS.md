@@ -52,6 +52,8 @@
 - Android assemble prints `adb install -r …`; never auto-run install/start on devices
 - Release needs repo secret `NPM_TOKEN`; workflow writes `~/.npmrc` before publish. npm can lag a few minutes after `+ pkg@version`
 - Stale “Version Packages” PRs after a successful publish should be closed (do not re-merge the same bump)
+- Release concurrency must queue (`cancel-in-progress: false`); overlapping `bun publish` of the same version → npm `409` “previously staged”
+- `changeset:publish` skips versions already on the registry (`scripts/publish-packages.ts`)
 - GitHub Releases use `vX.Y.Z`; Changesets also expects `@involvex/<pkg>@X.Y.Z` package tags (GitHub rejects `@…` as a release `tag_name`)
 
 ## Current work

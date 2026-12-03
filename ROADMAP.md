@@ -32,3 +32,4 @@ _(empty — pick from Later)_
 - [x] Backfill git tags + GitHub Releases for `v0.2.0` / `v0.3.0` (+ `@involvex/*@…` package tags)
 - [x] Vue/Svelte blank variants (`--template vue-blank` / `svelte-blank`)
 - [x] GitHub Pages docs site (`docs/` + Pages workflow → involvex.github.io/magic-pwa)
+- [x] Harden Release publish against npm 409 staged races (queue concurrency + skip published versions)
