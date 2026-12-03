@@ -33,6 +33,18 @@ npx skills add https://github.com/involvex/magic-pwa.git
 | `bun run changeset`        | Record a changeset for the next release         |
 | Release workflow           | On `main`: version PR or publish via Changesets |
 
+## Publishing (Changesets + `NPM_TOKEN`)
+
+Releases are automated on `main` by [`.github/workflows/release.yml`](./.github/workflows/release.yml):
+
+1. Open a PR that includes a changeset (`bun run changeset`).
+2. Merge to `main` → Release opens/updates a **Version Packages** PR.
+3. Merge that PR → Release runs `bun run changeset:publish` (`bun publish` for `@involvex/*`, then `changeset git-tag`).
+
+**Secret:** repo Actions secret `NPM_TOKEN` must be an npm token with publish rights for `@involvex/magic-pwa` and `@involvex/magic-pwa-core`. Setup and verify steps: [`.changeset/README.md`](./.changeset/README.md).
+
+Verified: Release published `@involvex/magic-pwa@0.3.0` and `@involvex/magic-pwa-core@0.3.0` (`latest` on npm).
+
 ## Local smoke
 
 ### Web + Electron

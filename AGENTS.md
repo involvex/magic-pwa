@@ -10,7 +10,7 @@
 - `bun run verify` — fmt:check + lint + check + test
 - `bun run publish:dry` — pack dry-run for core + cli
 - `bun run changeset` — add a changeset after user-facing work
-- `bun run changeset:version` / `bun run changeset:publish` — used by Release workflow (needs `NPM_TOKEN`)
+- `bun run changeset:version` / `bun run changeset:publish` — used by Release workflow (needs repo secret `NPM_TOKEN`; see `.changeset/README.md`)
 - `bun run magic-pwa -- create <name>` — scaffold via local CLI
 - `bun packages/cli/src/index.ts create <name> --template basic|blank|vue|svelte`
 - In a generated app: `bun run dev`, `bun run build`, `bun run build:portable`, `bun run doctor`
@@ -49,10 +49,12 @@
 - `create` runs `git init` unless `--no-git`; optional CI/Release workflows via prompts or `--ci` / `--release` (default off when non-TTY)
 - Pre-publish local apps must use `link:@involvex/magic-pwa` (`file:` breaks on `workspace:*` for core)
 - Android assemble prints `adb install -r …`; never auto-run install/start on devices
+- Release needs repo secret `NPM_TOKEN`; workflow writes `~/.npmrc` before publish. npm can lag a few minutes after `+ pkg@version`
+- Stale “Version Packages” PRs after a successful publish should be closed (do not re-merge the same bump)
 
 ## Current work
 
-- See [ROADMAP.md](./ROADMAP.md) (NPM_TOKEN docs next; SHARE.md draft ready, do not auto-post)
+- See [ROADMAP.md](./ROADMAP.md) (SHARE.md draft ready, do not auto-post)
 
 ## Learned preferences
 
