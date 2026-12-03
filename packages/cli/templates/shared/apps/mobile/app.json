@@ -7,6 +7,7 @@
     "userInterfaceStyle": "automatic",
     "android": {
       "package": "{{ANDROID_PACKAGE}}",
+      "usesCleartextTraffic": true,
       "adaptiveIcon": {
         "backgroundColor": "#0f172a"
       }

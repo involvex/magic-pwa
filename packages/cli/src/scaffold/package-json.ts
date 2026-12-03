@@ -93,8 +93,9 @@ export function buildRootPackageJson(
   }
 
   if (config.targets.android) {
-    scripts["dev:android"] = "bun run --cwd apps/mobile start";
+    scripts["dev:android"] = "magic-pwa dev android";
     scripts["build:android"] = "magic-pwa build android";
+    scripts["build:android:release"] = "magic-pwa build android --release";
     scripts["verify:android"] = "bun run --cwd apps/mobile verify";
   }
 
@@ -253,6 +254,7 @@ export function buildMobilePackageJson(config: MagicPwaConfig): Record<string, u
     scripts: {
       start: "expo start",
       android: "expo run:android",
+      "android:release": "expo run:android --variant release",
       prebuild: "expo prebuild --platform android",
       verify: "bunx expo install --fix && bunx expo-doctor --verbose",
     },

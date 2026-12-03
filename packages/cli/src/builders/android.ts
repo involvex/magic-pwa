@@ -3,7 +3,13 @@ import path from "node:path";
 import type { MagicPwaConfig } from "@involvex/magic-pwa-core";
 import { logger } from "@involvex/magic-pwa-core";
 import { pathExists } from "../utils/fs";
-import { planExpoPrebuild, planGradleAssemble, runCommand, type SpawnPlan } from "../utils/spawn";
+import {
+  planExpoPrebuild,
+  planExpoRunAndroidRelease,
+  planGradleAssemble,
+  runCommand,
+  type SpawnPlan,
+} from "../utils/spawn";
 import { buildWeb } from "./web";
 
 export const MOBILE_APP_DIR = "apps/mobile";
@@ -41,7 +47,51 @@ async function writeExpoMagicConfig(projectRoot: string, config: MagicPwaConfig)
   );
 }
 
-export async function buildAndroid(projectRoot: string, config: MagicPwaConfig): Promise<void> {
+async function copyWebDistIntoMobile(
+  projectRoot: string,
+  config: MagicPwaConfig,
+  expoDir: string,
+): Promise<void> {
+  const webDist = path.join(projectRoot, config.pwa.outDir);
+  const target = path.join(expoDir, "web-dist");
+  await mkdir(target, { recursive: true });
+  await cp(webDist, target, { recursive: true });
+  logger.success("Copied dist/web → apps/mobile/web-dist");
+}
+
+async function copyWebDistIntoAndroidAssets(expoDir: string): Promise<void> {
+  const assetsTarget = path.join(expoDir, "android", "app", "src", "main", "assets", "web-dist");
+  const webDist = path.join(expoDir, "web-dist");
+  if (await pathExists(webDist)) {
+    await mkdir(assetsTarget, { recursive: true });
+    await cp(webDist, assetsTarget, { recursive: true });
+    logger.success("Copied web-dist → android assets for packaging");
+  }
+}
+
+function logBundleRuntimeHints(config: MagicPwaConfig): void {
+  if (config.android.staticServer) {
+    if (process.platform === "win32") {
+      logger.warn(
+        "android.staticServer is enabled but this host is Windows — native static-server builds for Android are unsupported here; the app will fall back to file:// unless you build on macOS/Linux.",
+      );
+    }
+    logger.dim(
+      "Bundle mode prefers loopback HTTP (SPA) via @dr.pogodin/react-native-static-server; falls back to file:///android_asset/web-dist.",
+    );
+  } else {
+    logger.dim(
+      "Bundle mode loads file:///android_asset/web-dist (Dev Client / installed APK; not Expo Go). Set android.staticServer for loopback SPA serving (macOS/Linux hosts).",
+    );
+  }
+}
+
+export async function buildAndroid(
+  projectRoot: string,
+  config: MagicPwaConfig,
+  options: { release?: boolean } = {},
+): Promise<void> {
+  const release = Boolean(options.release);
   const expoDir = mobileAppRoot(projectRoot);
   if (!(await pathExists(expoDir))) {
     throw new Error("apps/mobile/ is missing. Re-run create with android enabled.");
@@ -49,15 +99,15 @@ export async function buildAndroid(projectRoot: string, config: MagicPwaConfig):
 
   await writeExpoMagicConfig(projectRoot, config);
 
-  if (config.android.mode === "bundle") {
-    logger.step("Building web bundle for Expo (mode: bundle)…");
+  const embedWeb = release || config.android.mode === "bundle";
+  if (embedWeb) {
+    logger.step(
+      release
+        ? "Building web bundle for Android release (offline)…"
+        : "Building web bundle for Expo (mode: bundle)…",
+    );
     await buildWeb(projectRoot, config);
-
-    const webDist = path.join(projectRoot, config.pwa.outDir);
-    const target = path.join(expoDir, "web-dist");
-    await mkdir(target, { recursive: true });
-    await cp(webDist, target, { recursive: true });
-    logger.success("Copied dist/web → apps/mobile/web-dist");
+    await copyWebDistIntoMobile(projectRoot, config, expoDir);
   } else {
     logger.info(`Android URL mode — Expo will load ${config.android.url ?? "(no url set)"}`);
   }
@@ -66,14 +116,38 @@ export async function buildAndroid(projectRoot: string, config: MagicPwaConfig):
   const plans = planAndroidBundleSteps(projectRoot);
   await runCommand(plans.prebuild);
 
-  if (config.android.mode === "bundle") {
-    const assetsTarget = path.join(expoDir, "android", "app", "src", "main", "assets", "web-dist");
-    const webDist = path.join(expoDir, "web-dist");
-    if (await pathExists(webDist)) {
-      await mkdir(assetsTarget, { recursive: true });
-      await cp(webDist, assetsTarget, { recursive: true });
-      logger.success("Copied web-dist → android assets for packaging");
+  if (embedWeb) {
+    await copyWebDistIntoAndroidAssets(expoDir);
+  }
+
+  const outDir = path.join(projectRoot, config.android.outDir);
+  await mkdir(outDir, { recursive: true });
+
+  if (release) {
+    logger.step("Running expo run:android --variant release…");
+    logger.dim("This builds, installs, and starts the release APK on a connected device/emulator.");
+    await runCommand(planExpoRunAndroidRelease(projectRoot, MOBILE_APP_DIR));
+
+    const apkPath = path.join(
+      expoDir,
+      "android",
+      "app",
+      "build",
+      "outputs",
+      "apk",
+      "release",
+      "app-release.apk",
+    );
+    if (await pathExists(apkPath)) {
+      const dest = path.join(outDir, `${config.slug}-release.apk`);
+      await cp(apkPath, dest);
+      logger.success(`Android release APK → ${path.relative(projectRoot, dest)}`);
+      logger.dim(`Re-install yourself later: adb install -r "${dest}"`);
+    } else {
+      logger.warn(`Release APK not found at ${apkPath}; check Expo / Gradle output`);
     }
+    logBundleRuntimeHints({ ...config, android: { ...config.android, mode: "bundle" } });
+    return;
   }
 
   logger.step("Assembling debug APK…");
@@ -90,8 +164,6 @@ export async function buildAndroid(projectRoot: string, config: MagicPwaConfig):
     "app-debug.apk",
   );
 
-  const outDir = path.join(projectRoot, config.android.outDir);
-  await mkdir(outDir, { recursive: true });
   if (await pathExists(apkPath)) {
     const dest = path.join(outDir, `${config.slug}-debug.apk`);
     await cp(apkPath, dest);
@@ -102,19 +174,6 @@ export async function buildAndroid(projectRoot: string, config: MagicPwaConfig):
   }
 
   if (config.android.mode === "bundle") {
-    if (config.android.staticServer) {
-      if (process.platform === "win32") {
-        logger.warn(
-          "android.staticServer is enabled but this host is Windows — native static-server builds for Android are unsupported here; the app will fall back to file:// unless you build on macOS/Linux.",
-        );
-      }
-      logger.dim(
-        "Bundle mode prefers loopback HTTP (SPA) via @dr.pogodin/react-native-static-server; falls back to file:///android_asset/web-dist.",
-      );
-    } else {
-      logger.dim(
-        "Bundle mode loads file:///android_asset/web-dist (Dev Client / installed APK; not Expo Go). Set android.staticServer for loopback SPA serving (macOS/Linux hosts).",
-      );
-    }
+    logBundleRuntimeHints(config);
   }
 }

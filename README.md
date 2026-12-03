@@ -77,10 +77,11 @@ bun install   # workspaces → apps/* + packages/*
 bun run build:android
 # prints: adb install -r "<abs>/dist/android/smoke-android-debug.apk"
 # run that yourself when ready — do not automate device install
+# Offline release APK (embeds web; Expo installs/starts): bun run build:android:release
 cd .. && rm -rf smoke-android
 ```
 
-Expect `dist/android/<slug>-debug.apk`. Bundle mode loads `file:///android_asset/web-dist` (no native static-server dep).
+Expect `dist/android/<slug>-debug.apk` (or `*-release.apk`). Release / bundle mode loads `file:///android_asset/web-dist` (no `dev:web`). URL mode: `bun run dev:web` + `bun run dev:android` (auto LAN IP).
 
 ## Agent skill
 
