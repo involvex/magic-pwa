@@ -12,6 +12,6 @@
         "backgroundColor": "#0f172a"
       }
     },
-    "plugins": []
+    "plugins": ["expo-system-ui"]
   }
 }

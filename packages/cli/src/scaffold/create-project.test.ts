@@ -269,6 +269,7 @@ describe("build planner", () => {
     expect(expoPkg.dependencies.react).toBe("19.3.0");
     expect(expoPkg.dependencies["expo-haptics"]).toBe("~58.0.8");
     expect(expoPkg.dependencies["expo-constants"]).toBe("~58.0.16");
+    expect(expoPkg.dependencies["expo-system-ui"]).toBe("~58.0.7");
     expect(expoPkg.dependencies["react-native-safe-area-context"]).toBe("~5.11.1");
     expect(expoPkg.dependencies["react-native-webview"]).toBe("14.0.1");
     expect(expoPkg.dependencies["@dr.pogodin/react-native-static-server"]).toBeUndefined();
@@ -280,6 +281,8 @@ describe("build planner", () => {
     const appJson = JSON.parse(
       await readFile(path.join(directory, "apps/mobile/app.json"), "utf8"),
     );
+    expect(appJson.expo.userInterfaceStyle).toBe("automatic");
+    expect(appJson.expo.plugins).toEqual(["expo-system-ui"]);
     expect(appJson.expo.android.usesCleartextTraffic).toBe(true);
 
     const devHost = JSON.parse(

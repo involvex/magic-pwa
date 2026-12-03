@@ -38,6 +38,7 @@
 ## Gotchas
 
 - Expo Android scaffold targets **SDK 58** (`expo@~58.1.1`, RN `0.88.1`, React `19.3.0`); mobile + android-enabled root use `typescript@~6.0.3` for `expo install --check`
+- Mobile scaffold includes `expo-system-ui@~58.0.7` + `plugins: ["expo-system-ui"]` so `userInterfaceStyle` works on Android (avoids Expo “Install expo-system-ui” warning)
 - Scaffolded apps pin `@involvex/magic-pwa` to `^` the creating CLI version (not a hard-coded old range)
 - `apps/mobile` script `verify` runs `bunx expo install --fix && bunx expo-doctor --verbose` (root: `verify:android`)
 - Expo **URL** mode works in Expo Go; **bundle** / **release** load `file:///android_asset/web-dist` (no `dev:web`)

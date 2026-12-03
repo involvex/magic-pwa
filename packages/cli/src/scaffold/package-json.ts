@@ -240,6 +240,8 @@ export function buildMobilePackageJson(
     "expo-constants": "~58.0.16",
     "expo-haptics": "~58.0.8",
     "expo-status-bar": "~58.0.5",
+    // Required for app.json userInterfaceStyle on Android (Expo warning otherwise)
+    "expo-system-ui": "~58.0.7",
     react: "19.3.0",
     "react-native": "0.88.1",
     "react-native-safe-area-context": "~5.11.1",
