@@ -1,5 +1,12 @@
 # @involvex/magic-pwa
 
+## 0.7.1
+
+### Patch Changes
+
+- dfb5b73: Scaffold Android apps with `expo-system-ui` (for `userInterfaceStyle`) and move cleartext HTTP to `expo-build-properties` so Expo config schema validation passes.
+- @involvex/magic-pwa-core@0.7.1
+
 ## 0.7.0
 
 ### Minor Changes
