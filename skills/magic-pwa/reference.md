@@ -40,25 +40,22 @@ Defaults come from `createDefaultConfig` in `@involvex/magic-pwa-core`.
 ```text
 my-app/
   magic-pwa.config.ts
-  package.json
-  electron.vite.config.ts      # electron target
-  vite.web.config.ts           # web + vite-plugin-pwa
-  vite.chrome.config.ts
-  electron-builder.yml         # regenerated on electron build
-  src/
-    main/                      # Electron main
-    preload/
-    renderer/                  # shared React UI (web/electron/chrome)
+  package.json                 # workspaces: apps/*, packages/*
+  bunfig.toml                  # optional (tooling prompt / --tooling)
+  apps/
+    web/                       # Vite + vite-plugin-pwa → dist/web
+    desktop/                   # electron-vite main/preload + builder YML
+    browser/                   # MV3 background + manifest → dist/chrome
+    mobile/                    # Expo Android WebView shell
+      magic.config.json        # written by android build
+      web-dist/                # populated in bundle mode
+  packages/
+    ui/                        # shared UI (web / desktop / browser)
       src/lib/bridge.ts
       src/lib/platform.ts
-  chrome/                      # MV3 background + manifest
-  expo-android/                # Expo wrapper
-    magic.config.json          # written by android build
-    App.tsx
-    web-dist/                  # populated in bundle mode
 ```
 
-Variant overlays (`basic` / `blank`) only replace renderer `App.tsx` (and basic adds `PlatformPanel`).
+Variant overlays (`basic` / `blank`) only replace `packages/ui` `App` (and basic adds `PlatformPanel`).
 
 ## CLI surface
 
@@ -67,6 +64,7 @@ magic-pwa create <name> [--template basic|blank|vue|vue-blank|svelte|svelte-blan
                         [--author …] [--description …]
                         [--no-web] [--no-electron] [--no-chrome] [--no-android]
                         [--no-git] [--ci|--no-ci] [--release|--no-release]
+                        [--tooling|--no-tooling]
 magic-pwa build [web|electron|chrome|android] [--portable]
 magic-pwa doctor
 ```
@@ -75,9 +73,9 @@ magic-pwa doctor
 
 ## Android build flow
 
-1. Write `expo-android/magic.config.json` from config
-2. If `mode === "bundle"`: build web → copy to `expo-android/web-dist` (+ android assets after prebuild)
-3. `expo prebuild` for `expo-android` (bin resolved from `expo-android/node_modules`)
+1. Write `apps/mobile/magic.config.json` from config
+2. If `mode === "bundle"`: build web → copy to `apps/mobile/web-dist` (+ android assets after prebuild)
+3. `expo prebuild` for `apps/mobile` (bin resolved from `apps/mobile/node_modules` then repo root)
 4. Gradle assemble debug APK
 5. Log APK path + `adb install <apk>` — do not execute install
 6. Bundle runtime: `file:///android_asset/web-dist` by default; with `staticServer: true`, loopback HTTP + SPA 404→index (falls back to file://)
@@ -87,10 +85,11 @@ magic-pwa doctor
 ```bash
 bun install && bun run verify
 bun link --cwd packages/core && bun link --cwd packages/cli
-bun run magic-pwa -- create smoke-e2e --template basic --app-id com.example.smoke --no-android
+bun run magic-pwa -- create smoke-e2e --template basic --app-id com.example.smoke --no-android \
+  --author "Ada <ada@example.com>" --description "smoke" --no-git --no-ci --no-release --tooling
 # set dependency to link:@involvex/magic-pwa, then:
 bun install && bun run build:web && bun run build:electron
-# Android (ANDROID_HOME set): create with android enabled → bun install in root + expo-android → build:android
+# Android (ANDROID_HOME set): create with android enabled → bun install → build:android
 ```
 
 ## Packages in the upstream repo

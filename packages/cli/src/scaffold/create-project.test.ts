@@ -21,10 +21,10 @@ describe("scaffold", () => {
       { web: true, electron: false, chrome: true, android: false },
       "basic",
     );
-    expect(files).not.toContain("src/main/index.ts");
-    expect(files).toContain("src/renderer/src/main.tsx");
-    expect(files).toContain("chrome/manifest.json");
-    expect(files).toContain("src/renderer/src/components/PlatformPanel.tsx");
+    expect(files).not.toContain("apps/desktop/src/main/index.ts");
+    expect(files).toContain("packages/ui/src/main.tsx");
+    expect(files).toContain("apps/browser/manifest.json");
+    expect(files).toContain("packages/ui/src/components/PlatformPanel.tsx");
   });
 
   test("listScaffoldFiles maps vue and svelte entries", () => {
@@ -32,32 +32,32 @@ describe("scaffold", () => {
       { web: true, electron: true, chrome: false, android: false },
       "vue",
     );
-    expect(vue).toContain("src/renderer/src/main.ts");
-    expect(vue).toContain("src/renderer/src/App.vue");
-    expect(vue).toContain("src/renderer/src/components/PlatformPanel.vue");
-    expect(vue).not.toContain("src/renderer/src/main.tsx");
+    expect(vue).toContain("packages/ui/src/main.ts");
+    expect(vue).toContain("packages/ui/src/App.vue");
+    expect(vue).toContain("packages/ui/src/components/PlatformPanel.vue");
+    expect(vue).not.toContain("packages/ui/src/main.tsx");
 
     const svelte = listScaffoldFiles(
       { web: true, electron: false, chrome: false, android: false },
       "svelte",
     );
-    expect(svelte).toContain("src/renderer/src/App.svelte");
-    expect(svelte).toContain("src/renderer/svelte.config.js");
-    expect(svelte).toContain("src/renderer/src/components/PlatformPanel.svelte");
+    expect(svelte).toContain("packages/ui/src/App.svelte");
+    expect(svelte).toContain("packages/ui/svelte.config.js");
+    expect(svelte).toContain("packages/ui/src/components/PlatformPanel.svelte");
 
     const vueBlank = listScaffoldFiles(
       { web: true, electron: false, chrome: false, android: false },
       "vue-blank",
     );
-    expect(vueBlank).toContain("src/renderer/src/App.vue");
-    expect(vueBlank).not.toContain("src/renderer/src/components/PlatformPanel.vue");
+    expect(vueBlank).toContain("packages/ui/src/App.vue");
+    expect(vueBlank).not.toContain("packages/ui/src/components/PlatformPanel.vue");
 
     const svelteBlank = listScaffoldFiles(
       { web: true, electron: false, chrome: false, android: false },
       "svelte-blank",
     );
-    expect(svelteBlank).toContain("src/renderer/src/App.svelte");
-    expect(svelteBlank).not.toContain("src/renderer/src/components/PlatformPanel.svelte");
+    expect(svelteBlank).toContain("packages/ui/src/App.svelte");
+    expect(svelteBlank).not.toContain("packages/ui/src/components/PlatformPanel.svelte");
   });
 
   test("createProject writes tokens and skips disabled targets", async () => {
@@ -81,38 +81,94 @@ describe("scaffold", () => {
 
     expect(written).toContain("magic-pwa.config.ts");
     expect(written).toContain("package.json");
-    expect(written.some((f) => f.startsWith("chrome/"))).toBe(false);
-    expect(written.some((f) => f.startsWith("expo-android/"))).toBe(false);
+    expect(written).toContain("packages/ui/package.json");
+    expect(written).toContain("apps/web/package.json");
+    expect(written).toContain("apps/desktop/package.json");
+    expect(written.some((f) => f.startsWith("apps/browser/"))).toBe(false);
+    expect(written.some((f) => f.startsWith("apps/mobile/"))).toBe(false);
+    expect(written).not.toContain("bunfig.toml");
 
     const pkg = JSON.parse(await readFile(path.join(directory, "package.json"), "utf8"));
     expect(pkg.scripts["build:portable"]).toBe("magic-pwa build electron --portable");
     expect(pkg.scripts["build:chrome"]).toBeUndefined();
+    expect(pkg.scripts.lint).toBeUndefined();
     expect(pkg.description).toContain("Demo App");
     expect(pkg.author).toBe("Unknown");
-    expect(pkg.devDependencies.vite).toBe("^8.4.1");
-    expect(pkg.devDependencies.electron).toBe("^45.6.0");
-    expect(pkg.devDependencies["electron-vite"]).toBe("^6.0.0");
+    expect(pkg.workspaces).toEqual(["apps/*", "packages/*"]);
     expect(pkg.trustedDependencies).toEqual(["electron"]);
-    expect(pkg.scripts.postinstall).toBe("node node_modules/electron/install.js");
-    expect(pkg.workspaces).toBeUndefined();
+    expect(pkg.devDependencies.vite).toBeUndefined();
+    expect(pkg.devDependencies.electron).toBeUndefined();
 
-    const main = await readFile(path.join(directory, "src/main/index.ts"), "utf8");
+    const desktopPkg = JSON.parse(
+      await readFile(path.join(directory, "apps/desktop/package.json"), "utf8"),
+    );
+    expect(desktopPkg.devDependencies.electron).toBe("^45.6.0");
+    expect(desktopPkg.devDependencies["electron-vite"]).toBe("^6.0.0");
+    expect(desktopPkg.scripts.postinstall).toBe("node node_modules/electron/install.js");
+    expect(desktopPkg.dependencies["@demo-app/ui"]).toBe("workspace:*");
+
+    const webPkg = JSON.parse(
+      await readFile(path.join(directory, "apps/web/package.json"), "utf8"),
+    );
+    expect(webPkg.devDependencies.vite).toBe("^8.4.1");
+    expect(webPkg.dependencies["@demo-app/ui"]).toBe("workspace:*");
+
+    const uiPkg = JSON.parse(
+      await readFile(path.join(directory, "packages/ui/package.json"), "utf8"),
+    );
+    expect(uiPkg.dependencies.react).toBe("^19.3.0");
+
+    const main = await readFile(path.join(directory, "apps/desktop/src/main/index.ts"), "utf8");
     expect(main).toContain("Demo App");
     expect(main).not.toContain("{{APP_NAME}}");
 
-    const app = await readFile(path.join(directory, "src/renderer/src/App.tsx"), "utf8");
+    const app = await readFile(path.join(directory, "packages/ui/src/App.tsx"), "utf8");
     expect(app).toContain("PlatformPanel");
 
-    const webCfg = await readFile(path.join(directory, "vite.web.config.ts"), "utf8");
+    const webCfg = await readFile(path.join(directory, "apps/web/vite.config.ts"), "utf8");
     expect(webCfg).toContain("pwa-192.png");
     expect(webCfg).toContain("pwa-512.png");
     expect(webCfg).toContain('purpose: "any maskable"');
+    expect(webCfg).toContain("packages/ui");
 
     const pngMagic = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
-    const icon192 = await readFile(path.join(directory, "src/renderer/public/pwa-192.png"));
+    const icon192 = await readFile(path.join(directory, "packages/ui/public/pwa-192.png"));
     expect([...icon192.subarray(0, 8)]).toEqual(pngMagic);
-    const icon512 = await readFile(path.join(directory, "src/renderer/public/pwa-512.png"));
+    const icon512 = await readFile(path.join(directory, "packages/ui/public/pwa-512.png"));
     expect([...icon512.subarray(0, 8)]).toEqual(pngMagic);
+  });
+
+  test("createProject tooling opt-in writes bunfig and scripts", async () => {
+    const root = await mkdtemp(path.join(tmpdir(), "magic-pwa-"));
+    dirs.push(root);
+    const directory = path.join(root, "tooling-app");
+
+    const config = createDefaultConfig({
+      name: "Tooling App",
+      slug: "tooling-app",
+      appId: "com.example.toolingapp",
+      template: "blank",
+      targets: { electron: false, chrome: false, android: false },
+    });
+
+    const written = await createProject({
+      name: "Tooling App",
+      directory,
+      config,
+      tooling: true,
+    });
+
+    expect(written).toContain("bunfig.toml");
+    const pkg = JSON.parse(await readFile(path.join(directory, "package.json"), "utf8"));
+    expect(pkg.scripts.lint).toBe("bun lint --no-script");
+    expect(pkg.scripts["lint:fix"]).toBe("bun lint --no-script --fix");
+    expect(pkg.scripts.fmt).toBe("bun fmt --no-script");
+    expect(pkg.scripts["fmt:check"]).toBe("bun fmt --no-script --check");
+    expect(pkg.scripts.check).toBe("bun check --no-script -b");
+
+    const bunfig = await readFile(path.join(directory, "bunfig.toml"), "utf8");
+    expect(bunfig).toContain("printWidth = 100");
+    expect(bunfig).toContain("apps/mobile/android");
   });
 
   test("applyTokens replaces placeholders", () => {
@@ -139,22 +195,24 @@ describe("build planner", () => {
     expect(planElectronBuildArgs(false)).toEqual(["--config", "electron-builder.yml"]);
   });
 
-  test("planElectronBuild returns vite then builder", () => {
+  test("planElectronBuild returns vite then builder with desktop cwd", () => {
     const plans = planElectronBuild("/tmp/app", true);
     expect(plans.vite.args).toEqual(["build"]);
+    expect(plans.vite.cwd.replaceAll("\\", "/")).toBe("/tmp/app/apps/desktop");
+    expect(plans.builder.cwd.replaceAll("\\", "/")).toBe("/tmp/app/apps/desktop");
     expect(plans.builder.args).toContain("portable");
   });
 
-  test("planExpoPrebuild uses CI=1 and no --non-interactive", () => {
-    const plan = planExpoPrebuild("/tmp/app", "expo-android");
-    expect(plan.cwd.replaceAll("\\", "/")).toBe("/tmp/app/expo-android");
+  test("planExpoPrebuild uses CI=1 and apps/mobile", () => {
+    const plan = planExpoPrebuild("/tmp/app", "apps/mobile");
+    expect(plan.cwd.replaceAll("\\", "/")).toBe("/tmp/app/apps/mobile");
     expect(plan.args).toEqual(["prebuild", "--platform", "android"]);
     expect(plan.env?.CI).toBe("1");
     // falls back to bare name when bin is missing in the fixture path
     expect(plan.command.replaceAll("\\", "/")).toMatch(/expo$/);
   });
 
-  test("android scaffold enables workspaces", async () => {
+  test("android scaffold enables apps/* workspaces and apps/mobile", async () => {
     const root = await mkdtemp(path.join(tmpdir(), "magic-pwa-"));
     dirs.push(root);
     const directory = path.join(root, "android-app");
@@ -171,13 +229,15 @@ describe("build planner", () => {
 
     await createProject({ name: "Android App", directory, config });
     const pkg = JSON.parse(await readFile(path.join(directory, "package.json"), "utf8"));
-    expect(pkg.workspaces).toEqual(["expo-android"]);
+    expect(pkg.workspaces).toEqual(["apps/*", "packages/*"]);
     expect(pkg.author).toBe("Ada <ada@example.com>");
     expect(pkg.description).toBe("Android smoke");
+    expect(pkg.scripts["dev:android"]).toBe("bun run --cwd apps/mobile start");
 
     const expoPkg = JSON.parse(
-      await readFile(path.join(directory, "expo-android", "package.json"), "utf8"),
+      await readFile(path.join(directory, "apps/mobile/package.json"), "utf8"),
     );
+    expect(expoPkg.name).toBe("@android-app/mobile");
     expect(expoPkg.dependencies.expo).toBe("~58.1.1");
     expect(expoPkg.dependencies["react-native"]).toBe("0.88.1");
     expect(expoPkg.dependencies.react).toBe("19.3.0");
@@ -189,7 +249,7 @@ describe("build planner", () => {
     expect(config.android.staticServer).toBe(false);
   });
 
-  test("staticServer adds native loopback deps to expo package", async () => {
+  test("staticServer adds native loopback deps to mobile package", async () => {
     const root = await mkdtemp(path.join(tmpdir(), "magic-pwa-"));
     dirs.push(root);
     const directory = path.join(root, "static-app");
@@ -208,13 +268,13 @@ describe("build planner", () => {
 
     await createProject({ name: "Static App", directory, config });
     const expoPkg = JSON.parse(
-      await readFile(path.join(directory, "expo-android", "package.json"), "utf8"),
+      await readFile(path.join(directory, "apps/mobile/package.json"), "utf8"),
     );
     expect(expoPkg.dependencies["@dr.pogodin/react-native-static-server"]).toBe("^0.28.1");
     expect(expoPkg.dependencies["@dr.pogodin/react-native-fs"]).toBe("^2.41.0");
 
     const magic = JSON.parse(
-      await readFile(path.join(directory, "expo-android", "magic.config.json"), "utf8"),
+      await readFile(path.join(directory, "apps/mobile/magic.config.json"), "utf8"),
     );
     expect(magic.staticServer).toBe(true);
     expect(magic.mode).toBe("bundle");
@@ -236,18 +296,24 @@ describe("build planner", () => {
     });
 
     await createProject({ name: "Vue App", directory, config });
-    const pkg = JSON.parse(await readFile(path.join(directory, "package.json"), "utf8"));
-    expect(pkg.dependencies.vue).toBe("^3.5.13");
-    expect(pkg.dependencies.react).toBeUndefined();
-    expect(pkg.devDependencies["@vitejs/plugin-vue"]).toBe("^6.1.1");
-    expect(pkg.devDependencies["@vitejs/plugin-react"]).toBeUndefined();
+    const uiPkg = JSON.parse(
+      await readFile(path.join(directory, "packages/ui/package.json"), "utf8"),
+    );
+    expect(uiPkg.dependencies.vue).toBe("^3.5.13");
+    expect(uiPkg.dependencies.react).toBeUndefined();
 
-    const app = await readFile(path.join(directory, "src/renderer/src/App.vue"), "utf8");
+    const webPkg = JSON.parse(
+      await readFile(path.join(directory, "apps/web/package.json"), "utf8"),
+    );
+    expect(webPkg.devDependencies["@vitejs/plugin-vue"]).toBe("^6.1.1");
+    expect(webPkg.devDependencies["@vitejs/plugin-react"]).toBeUndefined();
+
+    const app = await readFile(path.join(directory, "packages/ui/src/App.vue"), "utf8");
     expect(app).toContain("Vue App");
     expect(app).toContain("PlatformPanel");
     expect(app).not.toContain("{{APP_NAME}}");
 
-    const webCfg = await readFile(path.join(directory, "vite.web.config.ts"), "utf8");
+    const webCfg = await readFile(path.join(directory, "apps/web/vite.config.ts"), "utf8");
     expect(webCfg).toContain("@vitejs/plugin-vue");
     expect(webCfg).toContain("VitePWA");
   });
@@ -268,19 +334,28 @@ describe("build planner", () => {
     });
 
     await createProject({ name: "Svelte App", directory, config });
-    const pkg = JSON.parse(await readFile(path.join(directory, "package.json"), "utf8"));
-    expect(pkg.dependencies.svelte).toBe("^5.46.4");
-    expect(pkg.dependencies.react).toBeUndefined();
-    expect(pkg.devDependencies["@sveltejs/vite-plugin-svelte"]).toBe("^7.3.2");
+    const uiPkg = JSON.parse(
+      await readFile(path.join(directory, "packages/ui/package.json"), "utf8"),
+    );
+    expect(uiPkg.dependencies.svelte).toBe("^5.46.4");
+    expect(uiPkg.dependencies.react).toBeUndefined();
 
-    const app = await readFile(path.join(directory, "src/renderer/src/App.svelte"), "utf8");
+    const desktopPkg = JSON.parse(
+      await readFile(path.join(directory, "apps/desktop/package.json"), "utf8"),
+    );
+    expect(desktopPkg.devDependencies["@sveltejs/vite-plugin-svelte"]).toBe("^7.3.2");
+
+    const app = await readFile(path.join(directory, "packages/ui/src/App.svelte"), "utf8");
     expect(app).toContain("Svelte App");
     expect(app).not.toContain("{{APP_NAME}}");
 
-    const svelteCfg = await readFile(path.join(directory, "src/renderer/svelte.config.js"), "utf8");
+    const svelteCfg = await readFile(path.join(directory, "packages/ui/svelte.config.js"), "utf8");
     expect(svelteCfg).toContain("vitePreprocess");
 
-    const electronCfg = await readFile(path.join(directory, "electron.vite.config.ts"), "utf8");
+    const electronCfg = await readFile(
+      path.join(directory, "apps/desktop/electron.vite.config.ts"),
+      "utf8",
+    );
     expect(electronCfg).toContain("@sveltejs/vite-plugin-svelte");
     expect(electronCfg).not.toContain("VitePWA");
   });
@@ -303,7 +378,7 @@ describe("build planner", () => {
 
       await createProject({ name: "Blank App", directory, config });
       const ext = template.startsWith("vue") ? "vue" : "svelte";
-      const app = await readFile(path.join(directory, `src/renderer/src/App.${ext}`), "utf8");
+      const app = await readFile(path.join(directory, `packages/ui/src/App.${ext}`), "utf8");
       expect(app).toContain("Blank App");
       expect(app).toContain("Blank Magic-PWA shell");
       expect(app).not.toContain("PlatformPanel");

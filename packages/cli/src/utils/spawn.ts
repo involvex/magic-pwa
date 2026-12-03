@@ -59,41 +59,46 @@ export async function runCommand(plan: SpawnPlan): Promise<void> {
   });
 }
 
-export function planViteBuild(projectRoot: string, configFile: string): SpawnPlan {
+export function planViteBuild(
+  appRoot: string,
+  configFile: string,
+  ...binRoots: string[]
+): SpawnPlan {
   return {
-    command: resolveLocalBin(projectRoot, "vite"),
+    command: resolveLocalBin(appRoot, "vite", ...binRoots),
     args: ["build", "--config", configFile],
-    cwd: projectRoot,
+    cwd: appRoot,
   };
 }
 
-export function planElectronViteBuild(projectRoot: string): SpawnPlan {
+export function planElectronViteBuild(desktopRoot: string, ...binRoots: string[]): SpawnPlan {
   return {
-    command: resolveLocalBin(projectRoot, "electron-vite"),
+    command: resolveLocalBin(desktopRoot, "electron-vite", ...binRoots),
     args: ["build"],
-    cwd: projectRoot,
+    cwd: desktopRoot,
   };
 }
 
 export function planElectronBuilder(
-  projectRoot: string,
+  desktopRoot: string,
   options: { portable?: boolean } = {},
+  ...binRoots: string[]
 ): SpawnPlan {
   const args = ["--config", "electron-builder.yml"];
   if (options.portable) {
     args.push("--win", "portable");
   }
   return {
-    command: resolveLocalBin(projectRoot, "electron-builder"),
+    command: resolveLocalBin(desktopRoot, "electron-builder", ...binRoots),
     args,
-    cwd: projectRoot,
+    cwd: desktopRoot,
   };
 }
 
 export function planExpoPrebuild(projectRoot: string, expoDir: string): SpawnPlan {
   const expoRoot = path.join(projectRoot, expoDir);
   return {
-    // With workspaces, expo may be hoisted to the app root or live under expo-android
+    // With workspaces, expo may be hoisted to the repo root or live under apps/mobile
     command: resolveLocalBin(expoRoot, "expo", projectRoot),
     // Expo dropped --non-interactive; CI=1 is the supported non-TTY mode
     args: ["prebuild", "--platform", "android"],

@@ -73,7 +73,7 @@ bun run magic-pwa -- create smoke-android --template blank --app-id com.example.
   --author "Smoke <smoke@example.com>" --description "Android smoke" --no-electron --no-chrome
 cd smoke-android
 # "@involvex/magic-pwa": "link:@involvex/magic-pwa"
-bun install   # workspaces → also installs expo-android
+bun install   # workspaces → apps/* + packages/*
 bun run build:android
 # prints: adb install -r "<abs>/dist/android/smoke-android-debug.apk"
 # run that yourself when ready — do not automate device install

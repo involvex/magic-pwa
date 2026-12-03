@@ -2,12 +2,24 @@
 
 Scaffolded with [`@involvex/magic-pwa`](https://www.npmjs.com/package/@involvex/magic-pwa).
 
+## Layout
+
+```text
+apps/
+  web/       # Vite + vite-plugin-pwa
+  desktop/   # electron-vite + electron-builder
+  browser/   # Chrome MV3 extension
+  mobile/    # Expo Android WebView shell
+packages/
+  ui/        # Shared UI consumed by web / desktop / browser
+```
+
 ## Scripts
 
 ```bash
 bun install             # trusts electron so its binary downloads (see trustedDependencies)
-bun run dev            # electron-vite (or vite if electron disabled)
-# If "Electron uninstall": node node_modules/electron/install.js
+bun run dev            # desktop (electron-vite) or web when electron is disabled
+# If "Electron uninstall": node apps/desktop/node_modules/electron/install.js
 bun run dev:web        # web PWA on LAN (:5173) — needed for Expo Android URL mode
 bun run build          # all enabled targets
 bun run build:electron
@@ -15,13 +27,17 @@ bun run build:portable # Windows portable via electron-builder
 bun run build:chrome
 bun run build:android  # prints adb install command; does not install
 bun run doctor
+# Optional (when scaffolding with tooling):
+bun run lint
+bun run fmt
+bun run check
 ```
 
 ## Targets
 
-- **Web** — Vite + `vite-plugin-pwa` → `dist/web`
-- **Electron** — electron-vite + electron-builder → `dist/electron`
-- **Chrome** — MV3 side panel → `dist/chrome` (load unpacked)
-- **Android** — Expo SDK 58 WebView (`expo-android/`). URL mode works in Expo Go when `bun run dev:web` is up (localhost is rewritten for emulator / Expo LAN IP). Bundle mode needs prebuild / Dev Client (`file://` assets by default; optional `android.staticServer` for loopback SPA on macOS/Linux hosts).
+- **Web** — `apps/web` + `packages/ui` → `dist/web`
+- **Desktop** — `apps/desktop` (electron-vite) → `dist/electron`
+- **Browser** — `apps/browser` MV3 side panel → `dist/chrome` (load unpacked)
+- **Mobile** — Expo SDK 58 WebView (`apps/mobile/`). URL mode works in Expo Go when `bun run dev:web` is up (localhost is rewritten for emulator / Expo LAN IP). Bundle mode needs prebuild / Dev Client (`file://` assets by default; optional `android.staticServer` for loopback SPA on macOS/Linux hosts).
 
 Config: `magic-pwa.config.ts`

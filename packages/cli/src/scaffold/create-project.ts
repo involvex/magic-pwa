@@ -9,7 +9,15 @@ import {
 } from "@involvex/magic-pwa-core";
 import { copyDir, ensureDir, pathExists, writeText } from "../utils/fs";
 import { applyTokens, tokensFromConfig } from "./tokens";
-import { buildExpoPackageJson, buildPackageJson } from "./package-json";
+import {
+  buildBrowserPackageJson,
+  buildDesktopPackageJson,
+  buildMobilePackageJson,
+  buildRootPackageJson,
+  buildUiPackageJson,
+  buildWebPackageJson,
+  renderBunfigToml,
+} from "./package-json";
 import { renderElectronBuilderYml } from "../builders/electron-builder-yml";
 import { resolveTemplateLayers, type UiFramework } from "./template-map";
 
@@ -23,6 +31,7 @@ export type CreateOptions = {
   name: string;
   directory: string;
   config: MagicPwaConfig;
+  tooling?: boolean;
 };
 
 function shouldIncludePath(relativePath: string, targets: TargetFlags): boolean {
@@ -30,11 +39,8 @@ function shouldIncludePath(relativePath: string, targets: TargetFlags): boolean 
 
   if (!targets.electron) {
     if (
-      normalized === "src/main" ||
-      normalized.startsWith("src/main/") ||
-      normalized === "src/preload" ||
-      normalized.startsWith("src/preload/") ||
-      normalized === "electron.vite.config.ts" ||
+      normalized === "apps/desktop" ||
+      normalized.startsWith("apps/desktop/") ||
       normalized === "electron-builder.yml"
     ) {
       return false;
@@ -42,32 +48,31 @@ function shouldIncludePath(relativePath: string, targets: TargetFlags): boolean 
   }
 
   if (!targets.chrome) {
-    if (
-      normalized === "chrome" ||
-      normalized.startsWith("chrome/") ||
-      normalized === "vite.chrome.config.ts"
-    ) {
+    if (normalized === "apps/browser" || normalized.startsWith("apps/browser/")) {
       return false;
     }
   }
 
-  if (
-    !targets.android &&
-    (normalized === "expo-android" || normalized.startsWith("expo-android/"))
-  ) {
+  if (!targets.android && (normalized === "apps/mobile" || normalized.startsWith("apps/mobile/"))) {
     return false;
   }
 
-  if (!targets.web && normalized === "vite.web.config.ts") {
-    // keep web config if android needs the web dist; only skip when both off
-    if (!targets.android) return false;
+  // apps/web is needed for web OR android (bundle builds web dist)
+  if (!targets.web && !targets.android) {
+    if (normalized === "apps/web" || normalized.startsWith("apps/web/")) {
+      return false;
+    }
   }
 
   return true;
 }
 
+async function writeJson(filePath: string, value: unknown): Promise<void> {
+  await writeText(filePath, `${JSON.stringify(value, null, 2)}\n`);
+}
+
 export async function createProject(options: CreateOptions): Promise<string[]> {
-  const { directory, config } = options;
+  const { directory, config, tooling = false } = options;
   if (await pathExists(directory)) {
     throw new Error(`Directory already exists: ${directory}`);
   }
@@ -94,26 +99,67 @@ export async function createProject(options: CreateOptions): Promise<string[]> {
     written.push(...(await copyDir(variantRoot, directory, copyOpts)));
   }
 
+  const rootTsconfig = {
+    files: [] as string[],
+    references: [
+      ...(config.targets.electron ? [{ path: "./apps/desktop/tsconfig.node.json" }] : []),
+      ...(config.targets.web || config.targets.android
+        ? [{ path: "./apps/web/tsconfig.json" }]
+        : []),
+      ...(config.targets.chrome ? [{ path: "./apps/browser/tsconfig.json" }] : []),
+      { path: "./packages/ui/tsconfig.json" },
+    ],
+  };
+  await writeJson(path.join(directory, "tsconfig.json"), rootTsconfig);
+  written.push("tsconfig.json");
+
   await writeText(path.join(directory, "magic-pwa.config.ts"), serializeConfig(config));
   written.push("magic-pwa.config.ts");
 
-  const pkg = buildPackageJson(config);
-  await writeText(path.join(directory, "package.json"), `${JSON.stringify(pkg, null, 2)}\n`);
+  const rootPkg = buildRootPackageJson(config, { tooling });
+  await writeJson(path.join(directory, "package.json"), rootPkg);
   written.push("package.json");
+
+  const uiPkg = buildUiPackageJson(config);
+  await ensureDir(path.join(directory, "packages", "ui"));
+  await writeJson(path.join(directory, "packages", "ui", "package.json"), uiPkg);
+  written.push("packages/ui/package.json");
+
+  if (config.targets.web || config.targets.android) {
+    await ensureDir(path.join(directory, "apps", "web"));
+    await writeJson(
+      path.join(directory, "apps", "web", "package.json"),
+      buildWebPackageJson(config),
+    );
+    written.push("apps/web/package.json");
+  }
 
   if (config.targets.electron) {
     const yml = renderElectronBuilderYml(config);
-    await writeText(path.join(directory, "electron-builder.yml"), yml);
-    written.push("electron-builder.yml");
+    await writeText(path.join(directory, "apps", "desktop", "electron-builder.yml"), yml);
+    written.push("apps/desktop/electron-builder.yml");
+
+    await writeJson(
+      path.join(directory, "apps", "desktop", "package.json"),
+      buildDesktopPackageJson(config),
+    );
+    written.push("apps/desktop/package.json");
+  }
+
+  if (config.targets.chrome) {
+    await writeJson(
+      path.join(directory, "apps", "browser", "package.json"),
+      buildBrowserPackageJson(config),
+    );
+    written.push("apps/browser/package.json");
   }
 
   if (config.targets.android) {
-    const expoPkg = buildExpoPackageJson(config);
-    await writeText(
-      path.join(directory, "expo-android", "package.json"),
-      `${JSON.stringify(expoPkg, null, 2)}\n`,
+    await writeJson(
+      path.join(directory, "apps", "mobile", "package.json"),
+      buildMobilePackageJson(config),
     );
-    written.push("expo-android/package.json");
+    written.push("apps/mobile/package.json");
 
     const magicJson = {
       name: config.name,
@@ -127,11 +173,13 @@ export async function createProject(options: CreateOptions): Promise<string[]> {
       themeColor: config.pwa.themeColor,
       backgroundColor: config.pwa.backgroundColor,
     };
-    await writeText(
-      path.join(directory, "expo-android", "magic.config.json"),
-      `${JSON.stringify(magicJson, null, 2)}\n`,
-    );
-    written.push("expo-android/magic.config.json");
+    await writeJson(path.join(directory, "apps", "mobile", "magic.config.json"), magicJson);
+    written.push("apps/mobile/magic.config.json");
+  }
+
+  if (tooling) {
+    await writeText(path.join(directory, "bunfig.toml"), renderBunfigToml());
+    written.push("bunfig.toml");
   }
 
   logger.success(`Created ${config.slug} in ${directory}`);
@@ -145,22 +193,22 @@ function rendererEntry(framework: UiFramework): {
 } {
   if (framework === "vue") {
     return {
-      main: "src/renderer/src/main.ts",
-      app: "src/renderer/src/App.vue",
-      panel: "src/renderer/src/components/PlatformPanel.vue",
+      main: "packages/ui/src/main.ts",
+      app: "packages/ui/src/App.vue",
+      panel: "packages/ui/src/components/PlatformPanel.vue",
     };
   }
   if (framework === "svelte") {
     return {
-      main: "src/renderer/src/main.ts",
-      app: "src/renderer/src/App.svelte",
-      panel: "src/renderer/src/components/PlatformPanel.svelte",
+      main: "packages/ui/src/main.ts",
+      app: "packages/ui/src/App.svelte",
+      panel: "packages/ui/src/components/PlatformPanel.svelte",
     };
   }
   return {
-    main: "src/renderer/src/main.tsx",
-    app: "src/renderer/src/App.tsx",
-    panel: "src/renderer/src/components/PlatformPanel.tsx",
+    main: "packages/ui/src/main.tsx",
+    app: "packages/ui/src/App.tsx",
+    panel: "packages/ui/src/components/PlatformPanel.tsx",
   };
 }
 
@@ -168,44 +216,48 @@ export function listScaffoldFiles(targets: TargetFlags, template: PwaTemplate): 
   const layers = resolveTemplateLayers(template);
   const entry = rendererEntry(layers.framework);
   const files = [
-    "src/renderer/index.html",
+    "packages/ui/index.html",
     entry.main,
     entry.app,
-    "src/renderer/src/lib/platform.ts",
-    "src/renderer/src/lib/bridge.ts",
-    "src/renderer/src/styles.css",
+    "packages/ui/src/lib/platform.ts",
+    "packages/ui/src/lib/bridge.ts",
+    "packages/ui/src/styles.css",
     "tsconfig.json",
-    "tsconfig.web.json",
+    "packages/ui/tsconfig.json",
     "_gitignore",
     "README.md",
   ];
 
   if (layers.framework === "svelte") {
-    files.push("src/renderer/svelte.config.js");
+    files.push("packages/ui/svelte.config.js");
   }
 
   if (targets.web || targets.android) {
-    files.push("vite.web.config.ts");
+    files.push("apps/web/vite.config.ts");
   }
   if (targets.electron) {
     files.push(
-      "src/main/index.ts",
-      "src/preload/index.ts",
-      "electron.vite.config.ts",
-      "electron-builder.yml",
-      "tsconfig.node.json",
+      "apps/desktop/src/main/index.ts",
+      "apps/desktop/src/preload/index.ts",
+      "apps/desktop/electron.vite.config.ts",
+      "apps/desktop/electron-builder.yml",
+      "apps/desktop/tsconfig.node.json",
     );
   }
   if (targets.chrome) {
-    files.push("chrome/manifest.json", "chrome/background.ts", "vite.chrome.config.ts");
+    files.push(
+      "apps/browser/manifest.json",
+      "apps/browser/background.ts",
+      "apps/browser/vite.config.ts",
+    );
   }
   if (targets.android) {
     files.push(
-      "expo-android/App.tsx",
-      "expo-android/resolve-pwa-url.ts",
-      "expo-android/start-bundle-uri.ts",
-      "expo-android/app.json",
-      "expo-android/index.js",
+      "apps/mobile/App.tsx",
+      "apps/mobile/resolve-pwa-url.ts",
+      "apps/mobile/start-bundle-uri.ts",
+      "apps/mobile/app.json",
+      "apps/mobile/index.js",
     );
   }
   if (layers.variant === "basic" && entry.panel) {

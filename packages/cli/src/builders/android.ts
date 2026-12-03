@@ -6,13 +6,19 @@ import { pathExists } from "../utils/fs";
 import { planExpoPrebuild, planGradleAssemble, runCommand, type SpawnPlan } from "../utils/spawn";
 import { buildWeb } from "./web";
 
+export const MOBILE_APP_DIR = "apps/mobile";
+
+export function mobileAppRoot(projectRoot: string): string {
+  return path.join(projectRoot, "apps", "mobile");
+}
+
 export function planAndroidBundleSteps(projectRoot: string): {
   prebuild: SpawnPlan;
   assemble: SpawnPlan;
 } {
   return {
-    prebuild: planExpoPrebuild(projectRoot, "expo-android"),
-    assemble: planGradleAssemble(path.join(projectRoot, "expo-android")),
+    prebuild: planExpoPrebuild(projectRoot, MOBILE_APP_DIR),
+    assemble: planGradleAssemble(mobileAppRoot(projectRoot)),
   };
 }
 
@@ -30,15 +36,15 @@ async function writeExpoMagicConfig(projectRoot: string, config: MagicPwaConfig)
     backgroundColor: config.pwa.backgroundColor,
   };
   await writeFile(
-    path.join(projectRoot, "expo-android", "magic.config.json"),
+    path.join(mobileAppRoot(projectRoot), "magic.config.json"),
     `${JSON.stringify(magicJson, null, 2)}\n`,
   );
 }
 
 export async function buildAndroid(projectRoot: string, config: MagicPwaConfig): Promise<void> {
-  const expoDir = path.join(projectRoot, "expo-android");
+  const expoDir = mobileAppRoot(projectRoot);
   if (!(await pathExists(expoDir))) {
-    throw new Error("expo-android/ is missing. Re-run create with android enabled.");
+    throw new Error("apps/mobile/ is missing. Re-run create with android enabled.");
   }
 
   await writeExpoMagicConfig(projectRoot, config);
@@ -51,7 +57,7 @@ export async function buildAndroid(projectRoot: string, config: MagicPwaConfig):
     const target = path.join(expoDir, "web-dist");
     await mkdir(target, { recursive: true });
     await cp(webDist, target, { recursive: true });
-    logger.success("Copied dist/web → expo-android/web-dist");
+    logger.success("Copied dist/web → apps/mobile/web-dist");
   } else {
     logger.info(`Android URL mode — Expo will load ${config.android.url ?? "(no url set)"}`);
   }

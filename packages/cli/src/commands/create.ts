@@ -38,14 +38,18 @@ function resolveOptIn(argv: string[], yesFlag: string, noFlag: string): OptIn {
   return "ask";
 }
 
-async function confirmOptIn(message: string, mode: OptIn): Promise<boolean> {
+async function confirmOptIn(
+  message: string,
+  mode: OptIn,
+  options: { defaultYes?: boolean; nonTtyDefault?: boolean } = {},
+): Promise<boolean> {
   if (mode === "yes") return true;
   if (mode === "no") return false;
-  if (!process.stdin.isTTY) return false;
+  if (!process.stdin.isTTY) return options.nonTtyDefault ?? false;
 
   const answered = await p.confirm({
     message,
-    initialValue: false,
+    initialValue: options.defaultYes ?? false,
   });
   if (isCancel(answered)) {
     p.cancel("Cancelled");
@@ -172,6 +176,11 @@ export async function createCommand(argv: string[]): Promise<void> {
     "Scaffold GitHub Actions Release workflow (tag v*)?",
     releaseMode,
   );
+  const toolingMode = resolveOptIn(argv, "--tooling", "--no-tooling");
+  const wantTooling = await confirmOptIn("Add bun lint, fmt, and check scripts?", toolingMode, {
+    defaultYes: true,
+    nonTtyDefault: true,
+  });
 
   const config = createDefaultConfig({
     name,
@@ -186,10 +195,11 @@ export async function createCommand(argv: string[]): Promise<void> {
   const s = p.spinner();
   s.start("Scaffolding project…");
   try {
-    const files = await createProject({ name, directory, config });
+    const files = await createProject({ name, directory, config, tooling: wantTooling });
     const workflowFiles = await writeGithubWorkflows(directory, config, {
       ci: wantCi,
       release: wantRelease,
+      tooling: wantTooling,
     });
     s.stop(`Wrote ${files.length + workflowFiles.length} files`);
   } catch (error) {

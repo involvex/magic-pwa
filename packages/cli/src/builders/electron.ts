@@ -10,13 +10,18 @@ import {
 import { renderElectronBuilderYml } from "./electron-builder-yml";
 import path from "node:path";
 
+export function desktopAppRoot(projectRoot: string): string {
+  return path.join(projectRoot, "apps", "desktop");
+}
+
 export function planElectronBuild(
   projectRoot: string,
   portable: boolean,
 ): { vite: SpawnPlan; builder: SpawnPlan } {
+  const desktopRoot = desktopAppRoot(projectRoot);
   return {
-    vite: planElectronViteBuild(projectRoot),
-    builder: planElectronBuilder(projectRoot, { portable }),
+    vite: planElectronViteBuild(desktopRoot, projectRoot),
+    builder: planElectronBuilder(desktopRoot, { portable }, projectRoot),
   };
 }
 
@@ -25,8 +30,9 @@ export async function buildElectron(
   config: MagicPwaConfig,
   options: { portable?: boolean } = {},
 ): Promise<void> {
+  const desktopRoot = desktopAppRoot(projectRoot);
   logger.step("Writing electron-builder.yml from config…");
-  await writeText(path.join(projectRoot, "electron-builder.yml"), renderElectronBuilderYml(config));
+  await writeText(path.join(desktopRoot, "electron-builder.yml"), renderElectronBuilderYml(config));
 
   const plans = planElectronBuild(projectRoot, Boolean(options.portable));
 

@@ -5,8 +5,12 @@ import { logger } from "@involvex/magic-pwa-core";
 import { planViteBuild, runCommand, type SpawnPlan } from "../utils/spawn";
 import { pathExists } from "../utils/fs";
 
+export function browserAppRoot(projectRoot: string): string {
+  return path.join(projectRoot, "apps", "browser");
+}
+
 export function planChromeViteBuild(projectRoot: string): SpawnPlan {
-  return planViteBuild(projectRoot, "vite.chrome.config.ts");
+  return planViteBuild(browserAppRoot(projectRoot), "vite.config.ts", projectRoot);
 }
 
 export async function buildChrome(projectRoot: string, config: MagicPwaConfig): Promise<void> {
@@ -16,7 +20,7 @@ export async function buildChrome(projectRoot: string, config: MagicPwaConfig): 
   const outDir = path.join(projectRoot, config.chrome.outDir);
   await mkdir(outDir, { recursive: true });
 
-  const manifestSrc = path.join(projectRoot, "chrome", "manifest.json");
+  const manifestSrc = path.join(browserAppRoot(projectRoot), "manifest.json");
   const manifestRaw = await readFile(manifestSrc, "utf8");
   const manifest = JSON.parse(manifestRaw) as Record<string, unknown>;
 
@@ -29,7 +33,7 @@ export async function buildChrome(projectRoot: string, config: MagicPwaConfig): 
   await writeFile(path.join(outDir, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
 
   // Copy icons if present
-  const iconsDir = path.join(projectRoot, "chrome", "icons");
+  const iconsDir = path.join(browserAppRoot(projectRoot), "icons");
   if (await pathExists(iconsDir)) {
     await cp(iconsDir, path.join(outDir, "icons"), { recursive: true });
   }
