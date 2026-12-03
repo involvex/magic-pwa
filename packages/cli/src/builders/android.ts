@@ -10,6 +10,7 @@ import {
   runCommand,
   type SpawnPlan,
 } from "../utils/spawn";
+import { inlineWebDistForFileUri } from "./inline-web-dist";
 import { buildWeb } from "./web";
 
 export const MOBILE_APP_DIR = "apps/mobile";
@@ -56,7 +57,9 @@ async function copyWebDistIntoMobile(
   const target = path.join(expoDir, "web-dist");
   await mkdir(target, { recursive: true });
   await cp(webDist, target, { recursive: true });
-  logger.success("Copied dist/web → apps/mobile/web-dist");
+  // file:// CORS blocks module scripts — inline entry JS/CSS for Android only.
+  await inlineWebDistForFileUri(target);
+  logger.success("Copied dist/web → apps/mobile/web-dist (inlined for file://)");
 }
 
 async function copyWebDistIntoAndroidAssets(expoDir: string): Promise<void> {
@@ -65,6 +68,7 @@ async function copyWebDistIntoAndroidAssets(expoDir: string): Promise<void> {
   if (await pathExists(webDist)) {
     await mkdir(assetsTarget, { recursive: true });
     await cp(webDist, assetsTarget, { recursive: true });
+    // Already inlined in apps/mobile/web-dist; keep assets copy identical.
     logger.success("Copied web-dist → android assets for packaging");
   }
 }

@@ -81,6 +81,8 @@
 
 - Repo started as plan-only (`Plan.md`); implementation lives under `packages/`
 - Default Android load mode is `url` → `http://localhost:5173`; `dev:android` rewrites to LAN via `dev-host.json` (emulator fallback `10.0.2.2`); release APKs always embed `web-dist`
+- Release/bundle Android copies of `web-dist` are rewritten for `file://` (inline entry JS/CSS, drop SW registration) — plain Vite `dist/web` stays as HTTP modules; without inlining the WebView stays white
+- `create --theme dark|light` (default dark) sets PWA colors + `data-theme`; demo templates add hash routes Home/Samples/Platform/Settings
 - Docs site: https://involvex.github.io/magic-pwa/ (`docs/` + `.github/workflows/pages.yml`)
 - Changesets Release may publish npm successfully while GitHub `vX.Y.Z` / `@involvex/*@X.Y.Z` tags or Releases are missing — backfill when that gap appears
 - `build:android:release` copies `*-release.apk` under `dist/android/` after the Expo release run

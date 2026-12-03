@@ -85,6 +85,27 @@ export function defineConfig(config: MagicPwaConfig): MagicPwaConfig {
   return MagicPwaConfigSchema.parse(config);
 }
 
+export type ScaffoldTheme = "dark" | "light";
+
+export function themePalette(theme: ScaffoldTheme): {
+  themeColor: string;
+  backgroundColor: string;
+  statusBarStyle: "light" | "dark";
+} {
+  if (theme === "light") {
+    return {
+      themeColor: "#f8fafc",
+      backgroundColor: "#f8fafc",
+      statusBarStyle: "dark",
+    };
+  }
+  return {
+    themeColor: "#0f172a",
+    backgroundColor: "#0f172a",
+    statusBarStyle: "light",
+  };
+}
+
 export function createDefaultConfig(overrides: {
   name: string;
   slug: string;
@@ -93,6 +114,8 @@ export function createDefaultConfig(overrides: {
   description?: string;
   author?: string;
   targets?: Partial<MagicPwaConfig["targets"]>;
+  /** Create-time UI theme (not stored as a required config field). Default dark. */
+  theme?: ScaffoldTheme;
 }): MagicPwaConfig {
   const targets = {
     web: true,
@@ -103,6 +126,8 @@ export function createDefaultConfig(overrides: {
   };
 
   const isBlank = isBlankTemplate(overrides.template);
+  const theme = overrides.theme ?? "dark";
+  const palette = themePalette(theme);
 
   return defineConfig({
     name: overrides.name,
@@ -116,8 +141,8 @@ export function createDefaultConfig(overrides: {
     pwa: {
       startUrl: "/",
       display: "standalone",
-      themeColor: isBlank ? "#ffffff" : "#0f172a",
-      backgroundColor: isBlank ? "#ffffff" : "#0f172a",
+      themeColor: palette.themeColor,
+      backgroundColor: palette.backgroundColor,
       outDir: "dist/web",
     },
     electron: {
@@ -139,7 +164,7 @@ export function createDefaultConfig(overrides: {
       packageName: overrides.appId,
       mode: "url",
       url: "http://localhost:5173",
-      statusBarStyle: "auto",
+      statusBarStyle: palette.statusBarStyle,
       enableHaptics: !isBlank,
       staticServer: false,
     },

@@ -3,19 +3,26 @@
  * Run: bun scripts/gen-pwa-icons.ts
  *
  * Full-bleed opaque background (#0f172a); mark inset ~20% so a circular
- * mask does not clip it. Same geometry as favicon.svg (viewBox 0..64).
+ * mask does not clip it. Same geometry as favicon.svg (viewBox 0..64):
+ * letter M + spark.
  */
 import { deflateSync } from "node:zlib";
 import { writeFileSync, mkdirSync } from "node:fs";
 import path from "node:path";
 
-const OUT_DIR = path.resolve(
+const PUBLIC_DIR = path.resolve(
   import.meta.dir,
   "../packages/cli/templates/shared/packages/ui/public",
+);
+const MOBILE_ASSETS = path.resolve(
+  import.meta.dir,
+  "../packages/cli/templates/shared/apps/mobile/assets",
 );
 
 const BG = { r: 0x0f, g: 0x17, b: 0x2a };
 const FG = { r: 0x38, g: 0xbd, b: 0xf8 };
+const SPARK = { r: 0x7d, g: 0xd3, b: 0xfc };
+const SPARK_CORE = { r: 0xe0, g: 0xf2, b: 0xfe };
 
 function crc32(buf: Uint8Array): number {
   let c = 0xffffffff;
@@ -55,21 +62,30 @@ function distToSegment(
   return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
 }
 
-function onTriangleStroke(
+function onStroke(
   px: number,
   py: number,
-  ax: number,
-  ay: number,
-  bx: number,
-  by: number,
-  cx: number,
-  cy: number,
+  points: Array<[number, number]>,
   stroke: number,
 ): boolean {
-  const d1 = distToSegment(px, py, ax, ay, bx, by);
-  const d2 = distToSegment(px, py, bx, by, cx, cy);
-  const d3 = distToSegment(px, py, cx, cy, ax, ay);
-  return Math.min(d1, d2, d3) <= stroke / 2;
+  for (let i = 0; i < points.length - 1; i++) {
+    const [x1, y1] = points[i]!;
+    const [x2, y2] = points[i + 1]!;
+    if (distToSegment(px, py, x1, y1, x2, y2) <= stroke / 2) return true;
+  }
+  return false;
+}
+
+function inSpark(px: number, py: number, cx: number, cy: number, size: number): "outer" | "core" | null {
+  const dx = Math.abs(px - cx);
+  const dy = Math.abs(py - cy);
+  // Diamond / 4-point star approx
+  const outer = dx / size + dy / (size * 1.4);
+  if (outer <= 1) {
+    if (Math.hypot(px - cx, py - cy) <= size * 0.28) return "core";
+    return "outer";
+  }
+  return null;
 }
 
 function encodePng(size: number): Buffer {
@@ -80,16 +96,18 @@ function encodePng(size: number): Buffer {
   const ox = pad;
   const oy = pad;
 
-  const stroke = 4 * scale;
-  const ax = ox + 18 * scale;
-  const ay = oy + 40 * scale;
-  const bx = ox + 32 * scale;
-  const by = oy + 16 * scale;
-  const cx = ox + 46 * scale;
-  const cy = oy + 40 * scale;
-  const circleCx = ox + 32 * scale;
-  const circleCy = oy + 44 * scale;
-  const circleR = 4 * scale;
+  const stroke = 4.5 * scale;
+  // M path: M16 46 V22 L28 40 L36 22 V46  → polyline in viewBox space
+  const mPoints: Array<[number, number]> = [
+    [ox + 16 * scale, oy + 46 * scale],
+    [ox + 16 * scale, oy + 22 * scale],
+    [ox + 28 * scale, oy + 40 * scale],
+    [ox + 36 * scale, oy + 22 * scale],
+    [ox + 36 * scale, oy + 46 * scale],
+  ];
+  const sparkCx = ox + 48 * scale;
+  const sparkCy = oy + 18.8 * scale;
+  const sparkSize = 5.5 * scale;
 
   const raw = Buffer.alloc((size * 4 + 1) * size);
   let offset = 0;
@@ -102,15 +120,20 @@ function encodePng(size: number): Buffer {
       let b = BG.b;
       const px = x + 0.5;
       const py = y + 0.5;
-      if (onTriangleStroke(px, py, ax, ay, bx, by, cx, cy, stroke)) {
+      if (onStroke(px, py, mPoints, stroke)) {
         r = FG.r;
         g = FG.g;
         b = FG.b;
       }
-      if (Math.hypot(px - circleCx, py - circleCy) <= circleR) {
-        r = FG.r;
-        g = FG.g;
-        b = FG.b;
+      const spark = inSpark(px, py, sparkCx, sparkCy, sparkSize);
+      if (spark === "core") {
+        r = SPARK_CORE.r;
+        g = SPARK_CORE.g;
+        b = SPARK_CORE.b;
+      } else if (spark === "outer") {
+        r = SPARK.r;
+        g = SPARK.g;
+        b = SPARK.b;
       }
       raw[offset++] = r;
       raw[offset++] = g;
@@ -137,9 +160,18 @@ function encodePng(size: number): Buffer {
   ]);
 }
 
-mkdirSync(OUT_DIR, { recursive: true });
+mkdirSync(PUBLIC_DIR, { recursive: true });
+mkdirSync(MOBILE_ASSETS, { recursive: true });
+
 for (const size of [192, 512] as const) {
-  const file = path.join(OUT_DIR, `pwa-${size}.png`);
+  const file = path.join(PUBLIC_DIR, `pwa-${size}.png`);
   writeFileSync(file, encodePng(size));
   console.log(`wrote ${file}`);
 }
+
+// Expo app icon + adaptive foreground (same mark, full-bleed BG)
+const icon1024 = encodePng(1024);
+writeFileSync(path.join(MOBILE_ASSETS, "icon.png"), icon1024);
+writeFileSync(path.join(MOBILE_ASSETS, "adaptive-icon.png"), icon1024);
+console.log(`wrote ${path.join(MOBILE_ASSETS, "icon.png")}`);
+console.log(`wrote ${path.join(MOBILE_ASSETS, "adaptive-icon.png")}`);

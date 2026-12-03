@@ -230,11 +230,13 @@ export default function App() {
           <WebView
             ref={webViewRef}
             source={{ uri: sourceUri }}
-            style={styles.webview}
+            style={[styles.webview, { backgroundColor: magicConfig.backgroundColor }]}
             javaScriptEnabled
             domStorageEnabled
             originWhitelist={["*"]}
             allowFileAccess
+            allowFileAccessFromFileURLs
+            allowUniversalAccessFromFileURLs
             allowingReadAccessToURL="file:///android_asset/web-dist"
             onNavigationStateChange={(navState) => setCanGoBack(navState.canGoBack)}
             onMessage={handleMessage}
@@ -244,7 +246,9 @@ export default function App() {
             }}
             startInLoadingState
             renderLoading={() => (
-              <View style={styles.loading}>
+              <View
+                style={[styles.loading, { backgroundColor: magicConfig.backgroundColor }]}
+              >
                 <ActivityIndicator size="large" />
               </View>
             )}

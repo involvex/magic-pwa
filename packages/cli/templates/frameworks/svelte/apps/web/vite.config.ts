@@ -26,8 +26,8 @@ export default defineConfig({
         short_name: "{{APP_SLUG}}",
         start_url: "/",
         display: "standalone",
-        theme_color: "#0f172a",
-        background_color: "#0f172a",
+        theme_color: "{{THEME_COLOR}}",
+        background_color: "{{BACKGROUND_COLOR}}",
         icons: [
           {
             src: "favicon.svg",

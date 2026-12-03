@@ -26,6 +26,7 @@ export function readPackageManagerFlag(argv: string[]): PackageManager | undefin
 /** Flags whose next argv token is a value (not a positional name). */
 export const CREATE_VALUE_FLAGS = new Set([
   "--template",
+  "--theme",
   "-t",
   "--app-id",
   "--author",

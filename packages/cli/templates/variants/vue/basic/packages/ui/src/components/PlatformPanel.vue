@@ -30,7 +30,7 @@ onUnmounted(() => {
 
 <template>
   <section class="panel">
-    <h2>Platform</h2>
+    <h2>Bridge</h2>
     <p>
       Running as <strong>{{ platform }}</strong>
       <template v-if="isElectron()"> · v{{ version }}</template>
@@ -76,11 +76,11 @@ onUnmounted(() => {
 
 <style scoped>
 .panel {
-  margin-top: 1.5rem;
+  margin-top: 0.5rem;
   padding: 1.25rem;
-  border: 1px solid #334155;
+  border: 1px solid var(--mp-border);
   border-radius: 12px;
-  background: #111827;
+  background: var(--mp-surface);
 }
 .actions {
   display: flex;
@@ -92,12 +92,12 @@ button {
   border: 0;
   border-radius: 8px;
   padding: 0.55rem 0.9rem;
-  background: #38bdf8;
-  color: #0f172a;
+  background: var(--mp-accent);
+  color: var(--mp-accent-ink);
   font-weight: 600;
 }
 .muted {
-  color: #94a3b8;
+  color: var(--mp-muted);
   font-size: 0.9rem;
 }
 </style>
