@@ -95,6 +95,7 @@ Skill source: [`skills/magic-pwa/`](./skills/magic-pwa/).
 
 ## Docs
 
+- Site: [https://involvex.github.io/magic-pwa/](https://involvex.github.io/magic-pwa/) (`docs/` → GitHub Pages)
 - [ROADMAP.md](./ROADMAP.md) — Now / Later / Done
 - [Plan.md](./Plan.md) — architecture
 - [AGENTS.md](./AGENTS.md) — agent handoff

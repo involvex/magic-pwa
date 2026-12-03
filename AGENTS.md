@@ -24,6 +24,7 @@
 - `packages/cli/templates/frameworks/{react,vue,svelte}` — Vite/electron-vite configs + entry
 - `packages/cli/templates/variants/{react,vue,svelte}/{basic,blank}` — App UI overlays
 - `skills/magic-pwa` — agent skill for `npx skills add https://github.com/involvex/magic-pwa.git`
+- `docs/` — static GitHub Pages site (deployed by `.github/workflows/pages.yml`)
 
 ## Conventions
 

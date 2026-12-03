@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Magic-PWA — one scaffold, four ships</title>
+    <meta
+      name="description"
+      content="Scaffold a Progressive Web App once and ship it to Web, Electron, Chrome, and Android with Bun."
+    />
+    <link rel="canonical" href="https://involvex.github.io/magic-pwa/" />
+    <meta property="og:title" content="Magic-PWA" />
+    <meta
+      property="og:description"
+      content="One scaffold → Web, Electron, Chrome MV3, Expo Android."
+    />
+    <meta property="og:url" content="https://involvex.github.io/magic-pwa/" />
+    <meta name="theme-color" content="#0f766e" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=Sora:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="grain" aria-hidden="true"></div>
+    <header class="top">
+      <a class="brand-mark" href="./">Magic-PWA</a>
+      <nav>
+        <a href="#start">Start</a>
+        <a href="#targets">Targets</a>
+        <a href="#templates">Templates</a>
+        <a href="https://github.com/involvex/magic-pwa">GitHub</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="brand-hero">Magic-PWA</p>
+          <h1 id="hero-title">One scaffold. Four ships.</h1>
+          <p class="lede">
+            Create a Progressive Web App once — then build Web, Electron, Chrome, and Android from
+            the same renderer.
+          </p>
+          <div class="cta-row">
+            <a class="btn primary" href="#start">Get started</a>
+            <a
+              class="btn ghost"
+              href="https://www.npmjs.com/package/@involvex/magic-pwa"
+              rel="noopener"
+              >npm package</a
+            >
+          </div>
+        </div>
+        <div class="hero-stage" aria-hidden="true">
+          <svg class="scaffold-map" viewBox="0 0 960 560" role="presentation">
+            <defs>
+              <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                <path d="M40 0H0V40" fill="none" stroke="currentColor" stroke-width="1" />
+              </pattern>
+              <linearGradient id="glow" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#14b8a6" stop-opacity="0.35" />
+                <stop offset="100%" stop-color="#0f766e" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <rect width="960" height="560" fill="url(#grid)" class="map-grid" />
+            <rect width="960" height="560" fill="url(#glow)" />
+            <g class="wires" fill="none" stroke-linecap="round">
+              <path d="M480 280 L220 150" />
+              <path d="M480 280 L740 150" />
+              <path d="M480 280 L220 410" />
+              <path d="M480 280 L740 410" />
+            </g>
+            <g class="node core">
+              <circle cx="480" cy="280" r="54" />
+              <text x="480" y="286" text-anchor="middle">scaffold</text>
+            </g>
+            <g class="node leaf" style="--d:0">
+              <circle cx="220" cy="150" r="42" />
+              <text x="220" y="156" text-anchor="middle">Web</text>
+            </g>
+            <g class="node leaf" style="--d:1">
+              <circle cx="740" cy="150" r="42" />
+              <text x="740" y="156" text-anchor="middle">Electron</text>
+            </g>
+            <g class="node leaf" style="--d:2">
+              <circle cx="220" cy="410" r="42" />
+              <text x="220" y="416" text-anchor="middle">Chrome</text>
+            </g>
+            <g class="node leaf" style="--d:3">
+              <circle cx="740" cy="410" r="42" />
+              <text x="740" y="416" text-anchor="middle">Android</text>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <section id="start" class="panel">
+        <h2>Quick start</h2>
+        <p>Published CLI — no local monorepo checkout required.</p>
+        <div class="terminal" data-copy>
+          <code id="install-cmd">bunx @involvex/magic-pwa create my-app --template basic</code>
+          <button type="button" class="copy" aria-label="Copy install command">Copy</button>
+        </div>
+        <pre class="follow"><code>cd my-app
+bun install
+bun run dev</code></pre>
+        <p class="note">
+          Agent skill:
+          <code>npx skills add https://github.com/involvex/magic-pwa.git</code>
+        </p>
+      </section>
+
+      <section id="targets" class="panel">
+        <h2>Targets</h2>
+        <p>Same app source; different shells.</p>
+        <ul class="target-list">
+          <li>
+            <strong>Web</strong>
+            <span>Vite + vite-plugin-pwa → installable PWA</span>
+          </li>
+          <li>
+            <strong>Electron</strong>
+            <span>electron-vite + electron-builder (portable on Windows)</span>
+          </li>
+          <li>
+            <strong>Chrome</strong>
+            <span>MV3 side panel extension</span>
+          </li>
+          <li>
+            <strong>Android</strong>
+            <span>Expo WebView shell — URL for Expo Go, bundle for APK</span>
+          </li>
+        </ul>
+      </section>
+
+      <section id="templates" class="panel">
+        <h2>Templates</h2>
+        <p>Pick a renderer and density.</p>
+        <ul class="template-strip">
+          <li><code>basic</code> React demo + bridge</li>
+          <li><code>blank</code> React minimal</li>
+          <li><code>vue</code> / <code>vue-blank</code></li>
+          <li><code>svelte</code> / <code>svelte-blank</code></li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p>
+        <a href="https://github.com/involvex/magic-pwa">GitHub</a>
+        ·
+        <a href="https://www.npmjs.com/package/@involvex/magic-pwa">npm</a>
+        ·
+        <a href="https://github.com/involvex/magic-pwa/releases">Releases</a>
+      </p>
+      <p class="muted">@involvex/magic-pwa</p>
+    </footer>
+
+    <script>
+      const block = document.querySelector("[data-copy]");
+      const btn = block?.querySelector(".copy");
+      const cmd = document.getElementById("install-cmd");
+      btn?.addEventListener("click", async () => {
+        const text = cmd?.textContent?.trim() ?? "";
+        try {
+          await navigator.clipboard.writeText(text);
+          btn.textContent = "Copied";
+          setTimeout(() => (btn.textContent = "Copy"), 1400);
+        } catch {
+          btn.textContent = "Select & copy";
+        }
+      });
+    </script>
+  </body>
+</html>
