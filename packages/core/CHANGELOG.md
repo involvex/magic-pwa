@@ -1,5 +1,11 @@
 # @involvex/magic-pwa-core
 
+## 0.4.0
+
+### Minor Changes
+
+- 0369efa: Add `--template vue-blank` and `--template svelte-blank` minimal shells (same blank defaults as React `blank`).
+
 ## 0.3.0
 
 ### Minor Changes
