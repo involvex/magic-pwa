@@ -4,7 +4,9 @@
 2. Merge the changeset markdown with your PR
 3. On `main`, the Release workflow opens a “Version Packages” PR (or publishes when that PR merges)
 
-Publish uses `bun publish` so `workspace:*` is rewritten for npm. Tagging uses `changeset git-tag` (`@scope/name@version`).
+Publish uses `bun scripts/publish-packages.ts` (skips versions already on the registry) so `workspace:*` is rewritten for npm and overlapping Release jobs stay idempotent. Tagging uses `changeset git-tag` (`@scope/name@version`).
+
+Release workflow concurrency is queued (`cancel-in-progress: false`) so a docs push to `main` cannot cancel or race a Version Packages publish.
 
 ## `NPM_TOKEN` (required to publish)
 
