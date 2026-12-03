@@ -54,7 +54,8 @@ bun install
 bun run verify
 bun link --cwd packages/core
 bun link --cwd packages/cli
-bun run magic-pwa -- create smoke-e2e --template basic --app-id com.example.smoke --no-android
+bun run magic-pwa -- create smoke-e2e --template basic --app-id com.example.smoke --no-android \
+  --no-install --pm bun --no-ci --no-release
 cd smoke-e2e
 # patch package.json: "@involvex/magic-pwa": "link:@involvex/magic-pwa"
 bun install
@@ -70,7 +71,8 @@ Expect `dist/web/` and `dist/electron/` under `smoke-e2e/`.
 ```bash
 bun link --cwd packages/core && bun link --cwd packages/cli
 bun run magic-pwa -- create smoke-android --template blank --app-id com.example.smokeandroid \
-  --author "Smoke <smoke@example.com>" --description "Android smoke" --no-electron --no-chrome
+  --author "Smoke <smoke@example.com>" --description "Android smoke" --no-electron --no-chrome \
+  --no-install --pm bun --no-ci --no-release
 cd smoke-android
 # "@involvex/magic-pwa": "link:@involvex/magic-pwa"
 bun install   # workspaces → apps/* + packages/*

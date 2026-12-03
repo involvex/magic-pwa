@@ -50,10 +50,11 @@
 - Scaffold `copyDir` copies `.png`/`.ico`/`.woff2`/`.webp` as bytes (skips token transform); regenerate icons with `bun scripts/gen-pwa-icons.ts`
 - `expo` bin is resolved from `apps/mobile` then app-root `.bin` (workspaces may hoist)
 - Scaffolds set `"workspaces": ["apps/*", "packages/*"]` so one `bun install` covers all shells
-- Create prompts for optional lint/fmt/check (`--tooling` / `--no-tooling`; default on, including non-TTY)
+- Create prompts for package manager (`--pm bun|npm|pnpm|yarn`, default bun) and auto-install (`--install` / `--no-install`; TTY default yes, non-TTY default no)
+- Create prompts for optional lint/fmt/check (`--tooling` / `--no-tooling`; default on, including non-TTY) — Bun only; skipped for other PMs
 - Expo prebuild uses `CI=1` (not `--non-interactive`)
 - Create prompts / `--author` + `--description` (required by electron-builder package metadata)
-- `create` runs `git init` unless `--no-git`; optional CI/Release workflows via prompts or `--ci` / `--release` (default off when non-TTY)
+- `create` runs `git init` unless `--no-git`; optional CI/Release workflows via prompts or `--ci` / `--release` (default off when non-TTY); workflows follow the chosen PM
 - Pre-publish local apps must use `link:@involvex/magic-pwa` (`file:` breaks on `workspace:*` for core)
 - Android debug assemble prints `adb install -r …` only; do not auto-run adb install/start outside `build:android:release`
 - Release needs repo secret `NPM_TOKEN`; workflow writes `~/.npmrc` before publish. npm can lag a few minutes after `+ pkg@version`

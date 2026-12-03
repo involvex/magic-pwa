@@ -20,6 +20,7 @@ import {
 } from "./package-json";
 import { renderElectronBuilderYml } from "../builders/electron-builder-yml";
 import { resolveTemplateLayers, type UiFramework } from "./template-map";
+import type { PackageManager } from "../utils/package-manager";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -32,6 +33,7 @@ export type CreateOptions = {
   directory: string;
   config: MagicPwaConfig;
   tooling?: boolean;
+  packageManager?: PackageManager;
 };
 
 function shouldIncludePath(relativePath: string, targets: TargetFlags): boolean {
@@ -72,13 +74,15 @@ async function writeJson(filePath: string, value: unknown): Promise<void> {
 }
 
 export async function createProject(options: CreateOptions): Promise<string[]> {
-  const { directory, config, tooling = false } = options;
+  const { directory, config, tooling = false, packageManager = "bun" } = options;
+  // Bun-only lint/fmt/check — ignore tooling when another PM was chosen
+  const useTooling = tooling && packageManager === "bun";
   if (await pathExists(directory)) {
     throw new Error(`Directory already exists: ${directory}`);
   }
 
   await ensureDir(directory);
-  const tokens = tokensFromConfig(config);
+  const tokens = tokensFromConfig(config, packageManager);
   const layers = resolveTemplateLayers(config.template);
   const sharedRoot = path.join(templatesRoot(), "shared");
   const frameworkRoot = path.join(templatesRoot(), "frameworks", layers.framework);
@@ -116,7 +120,7 @@ export async function createProject(options: CreateOptions): Promise<string[]> {
   await writeText(path.join(directory, "magic-pwa.config.ts"), serializeConfig(config));
   written.push("magic-pwa.config.ts");
 
-  const rootPkg = buildRootPackageJson(config, { tooling });
+  const rootPkg = buildRootPackageJson(config, { tooling: useTooling, packageManager });
   await writeJson(path.join(directory, "package.json"), rootPkg);
   written.push("package.json");
 
@@ -157,7 +161,7 @@ export async function createProject(options: CreateOptions): Promise<string[]> {
   if (config.targets.android) {
     await writeJson(
       path.join(directory, "apps", "mobile", "package.json"),
-      buildMobilePackageJson(config),
+      buildMobilePackageJson(config, { packageManager }),
     );
     written.push("apps/mobile/package.json");
 
@@ -177,7 +181,7 @@ export async function createProject(options: CreateOptions): Promise<string[]> {
     written.push("apps/mobile/magic.config.json");
   }
 
-  if (tooling) {
+  if (useTooling) {
     await writeText(path.join(directory, "bunfig.toml"), renderBunfigToml());
     written.push("bunfig.toml");
   }

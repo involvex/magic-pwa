@@ -17,30 +17,25 @@ packages/
 ## Scripts
 
 ```bash
-bun install             # trusts electron so its binary downloads (see trustedDependencies)
-bun run dev            # desktop (electron-vite) or web when electron is disabled
+{{PM_INSTALL}}             # trusts electron so its binary downloads (see trustedDependencies)
+{{PM_RUN_DEV}}            # desktop (electron-vite) or web when electron is disabled
 # If "Electron uninstall": node apps/desktop/node_modules/electron/install.js
-bun run dev:web        # web PWA on LAN (:5173) — needed for Expo Android URL mode
-bun run dev:android    # writes LAN IP to apps/mobile/dev-host.json, then expo start
-bun run build          # all enabled targets
-bun run build:electron
-bun run build:portable # Windows portable via electron-builder
-bun run build:chrome
-bun run build:android  # debug APK; prints adb install command; does not install
-bun run build:android:release  # embeds web dist; bunx expo run:android --variant release
-bun run verify:android # expo install --fix + expo-doctor (when android enabled)
-bun run doctor
-# Optional (when scaffolding with tooling):
-bun run lint
-bun run fmt
-bun run check
+{{PM_RUN_DEV_WEB}}        # web PWA on LAN (:5173) — needed for Expo Android URL mode
+{{PM_RUN_DEV_ANDROID}}    # writes LAN IP to apps/mobile/dev-host.json, then expo start
+{{PM_RUN_BUILD}}          # all enabled targets
+{{PM_RUN_BUILD_ELECTRON}}
+{{PM_RUN_BUILD_PORTABLE}} # Windows portable via electron-builder
+{{PM_RUN_BUILD_CHROME}}
+{{PM_RUN_BUILD_ANDROID}}  # debug APK; prints adb install command; does not install
+{{PM_RUN_BUILD_ANDROID_RELEASE}}  # embeds web dist; expo run:android --variant release
+{{PM_RUN_VERIFY_ANDROID}} # expo install --fix + expo-doctor (when android enabled)
+{{PM_RUN_DOCTOR}}
+# Optional (when scaffolding with Bun tooling):
+{{PM_RUN_LINT}}
+{{PM_RUN_FMT}}
+{{PM_RUN_CHECK}}
 ```
 
 ## Targets
 
-- **Web** — `apps/web` + `packages/ui` → `dist/web`
-- **Desktop** — `apps/desktop` (electron-vite) → `dist/electron`
-- **Browser** — `apps/browser` MV3 side panel → `dist/chrome` (load unpacked)
-- **Mobile** — Expo SDK 58 WebView (`apps/mobile/`). URL mode: run `bun run dev:web` + `bun run dev:android` (auto LAN IP, cleartext HTTP allowed). Release / bundle mode embeds `web-dist` in the APK (`file://` by default; optional `android.staticServer` for loopback SPA on macOS/Linux hosts).
-
-Config: `magic-pwa.config.ts`
+Edit `magic-pwa.config.ts` (`defineConfig`) to toggle web / electron / chrome / android and Android load mode (`url` | `bundle`).

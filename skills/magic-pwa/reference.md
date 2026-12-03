@@ -62,6 +62,7 @@ Variant overlays (`basic` / `blank`) only replace `packages/ui` `App` (and basic
 ```text
 magic-pwa create <name> [--template basic|blank|vue|vue-blank|svelte|svelte-blank] [--app-id …]
                         [--author …] [--description …]
+                        [--pm bun|npm|pnpm|yarn] [--install|--no-install]
                         [--no-web] [--no-electron] [--no-chrome] [--no-android]
                         [--no-git] [--ci|--no-ci] [--release|--no-release]
                         [--tooling|--no-tooling]
@@ -93,7 +94,7 @@ magic-pwa doctor
 bun install && bun run verify
 bun link --cwd packages/core && bun link --cwd packages/cli
 bun run magic-pwa -- create smoke-e2e --template basic --app-id com.example.smoke --no-android \
-  --author "Ada <ada@example.com>" --description "smoke" --no-git --no-ci --no-release --tooling
+  --author "Ada <ada@example.com>" --description "smoke" --no-git --no-ci --no-release --no-install --pm bun --tooling
 # set dependency to link:@involvex/magic-pwa, then:
 bun install && bun run build:web && bun run build:electron
 # Android (ANDROID_HOME set): create with android enabled → bun install → build:android
