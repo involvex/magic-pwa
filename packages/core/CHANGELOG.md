@@ -1,5 +1,11 @@
 # @involvex/magic-pwa-core
 
+## 0.6.0
+
+### Minor Changes
+
+- aab568e: Add Android release builds that embed the web dist (`build:android:release` / `magic-pwa build android --release`) and auto-detect a LAN host for URL-mode `dev:android`.
+
 ## 0.5.1
 
 No changes in this release.
