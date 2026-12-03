@@ -1,5 +1,12 @@
 # @involvex/magic-pwa
 
+## 0.4.1
+
+### Patch Changes
+
+- aba98d0: Add 192/512 maskable PNGs to the web app manifest (React, Vue, Svelte) and copy binary template assets without UTF-8 corruption.
+- @involvex/magic-pwa-core@0.4.1
+
 ## 0.4.0
 
 ### Minor Changes
