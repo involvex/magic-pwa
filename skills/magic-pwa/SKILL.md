@@ -106,17 +106,17 @@ For full field list and layout map, read [reference.md](reference.md).
 1. **PWA plugin only on web** — never add `vite-plugin-pwa` to the Electron renderer config
 2. **Workspace layout** — keep `packages/ui` shared; `apps/desktop` owns electron-vite main/preload; do not flatten into a single Vite app
 3. **Android modes**
-   - `url` (default) → loads `android.url` (default `http://localhost:5173`); works in Expo Go when `bun run dev:web` is running (emulator → `10.0.2.2`, device → Expo LAN IP)
-   - `bundle` → needs prebuild / Dev Client; `file:///android_asset/web-dist` by default; `android.staticServer: true` for loopback SPA HTTP (macOS/Linux hosts; Windows falls back to file://)
+   - `url` (default) → loads `android.url` (default `http://localhost:5173`); run `bun run dev:web` + `bun run dev:android` (writes LAN IP to `apps/mobile/dev-host.json`; emulator fallback `10.0.2.2`)
+   - `bundle` / **release APK** → `file:///android_asset/web-dist` by default (no `dev:web`); `android.staticServer: true` for loopback SPA HTTP (macOS/Linux hosts; Windows falls back to file://)
 4. **`--portable`** is electron-only; YML is regenerated each electron build under `apps/desktop/` — do not treat hand-edits as permanent
-5. **No device actuation** — after Android build, show the printed `adb install` path; leave install to the user
+5. **Device actuation** — debug `build:android` only prints `adb install`; `build:android:release` runs `expo run:android --variant release` (installs/starts). Do not run adb install/start yourself unless asked
 6. **Windows bins** — Bun creates `node_modules/.bin/*.exe` (not `.cmd`); prefer `.exe` when resolving local bins
 
 ## App scripts (generated)
 
 ```bash
-bun run dev / dev:web
-bun run build / build:web / build:electron / build:portable / build:chrome / build:android
+bun run dev / dev:web / dev:android
+bun run build / build:web / build:electron / build:portable / build:chrome / build:android / build:android:release
 bun run doctor
 # optional tooling:
 bun run lint / fmt / check

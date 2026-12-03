@@ -255,7 +255,9 @@ export function listScaffoldFiles(targets: TargetFlags, template: PwaTemplate): 
     files.push(
       "apps/mobile/App.tsx",
       "apps/mobile/resolve-pwa-url.ts",
+      "apps/mobile/load-mode.ts",
       "apps/mobile/start-bundle-uri.ts",
+      "apps/mobile/dev-host.json",
       "apps/mobile/app.json",
       "apps/mobile/index.js",
     );

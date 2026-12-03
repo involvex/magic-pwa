@@ -8,7 +8,7 @@ import { buildAndroid } from "../builders/android";
 async function runTarget(
   target: BuildTarget,
   projectRoot: string,
-  portable: boolean,
+  options: { portable: boolean; release: boolean },
 ): Promise<void> {
   const config = await loadProjectConfig(projectRoot);
 
@@ -17,19 +17,19 @@ async function runTarget(
       await buildWeb(projectRoot, config);
       break;
     case "electron":
-      await buildElectron(projectRoot, config, { portable });
+      await buildElectron(projectRoot, config, { portable: options.portable });
       break;
     case "chrome":
       await buildChrome(projectRoot, config);
       break;
     case "android":
-      await buildAndroid(projectRoot, config);
+      await buildAndroid(projectRoot, config, { release: options.release });
       break;
   }
 }
 
 export async function buildCommand(argv: string[]): Promise<void> {
-  const { target, portable } = parseBuildArgs(argv);
+  const { target, portable, release } = parseBuildArgs(argv);
   const projectRoot = await findProjectRoot();
   const config = await loadProjectConfig(projectRoot);
   printConfigSummary(config);
@@ -37,8 +37,11 @@ export async function buildCommand(argv: string[]): Promise<void> {
   if (portable && target && target !== "electron") {
     throw new Error("--portable is only valid with the electron target");
   }
-  if (portable && !target) {
-    // build all with portable only applies to electron when reached
+  if (release && target && target !== "android") {
+    throw new Error("--release is only valid with the android target");
+  }
+  if (portable && release) {
+    throw new Error("--portable and --release cannot be combined");
   }
 
   const targets = resolveTargets(config, target);
@@ -47,8 +50,11 @@ export async function buildCommand(argv: string[]): Promise<void> {
   }
 
   for (const t of targets) {
-    logger.step(`\n=== build ${t} ===`);
-    await runTarget(t, projectRoot, portable && t === "electron");
+    logger.step(`\n=== build ${t}${t === "android" && release ? " (release)" : ""} ===`);
+    await runTarget(t, projectRoot, {
+      portable: portable && t === "electron",
+      release: release && t === "android",
+    });
   }
 
   logger.success("All requested builds finished");

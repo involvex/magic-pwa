@@ -115,3 +115,13 @@ export function planGradleAssemble(expoAndroidRoot: string): SpawnPlan {
     cwd: path.join(expoAndroidRoot, "android"),
   };
 }
+
+/** Release APK via Expo (`bunx expo run:android --variant release`). */
+export function planExpoRunAndroidRelease(projectRoot: string, expoDir: string): SpawnPlan {
+  const expoRoot = path.join(projectRoot, expoDir);
+  return {
+    command: resolveLocalBin(expoRoot, "expo", projectRoot),
+    args: ["run:android", "--variant", "release"],
+    cwd: expoRoot,
+  };
+}

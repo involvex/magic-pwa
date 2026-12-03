@@ -6,7 +6,7 @@ import { createDefaultConfig } from "@involvex/magic-pwa-core";
 import { createProject, listScaffoldFiles } from "./create-project";
 import { planElectronBuildArgs } from "../builders/electron-builder-yml";
 import { planElectronBuild } from "../builders/electron";
-import { planExpoPrebuild } from "../utils/spawn";
+import { planExpoPrebuild, planExpoRunAndroidRelease } from "../utils/spawn";
 import { applyTokens } from "./tokens";
 
 const dirs: string[] = [];
@@ -213,6 +213,13 @@ describe("build planner", () => {
     expect(plan.command.replaceAll("\\", "/")).toMatch(/expo$/);
   });
 
+  test("planExpoRunAndroidRelease uses variant release", () => {
+    const plan = planExpoRunAndroidRelease("/tmp/app", "apps/mobile");
+    expect(plan.cwd.replaceAll("\\", "/")).toBe("/tmp/app/apps/mobile");
+    expect(plan.args).toEqual(["run:android", "--variant", "release"]);
+    expect(plan.command.replaceAll("\\", "/")).toMatch(/expo$/);
+  });
+
   test("android scaffold enables apps/* workspaces and apps/mobile", async () => {
     const root = await mkdtemp(path.join(tmpdir(), "magic-pwa-"));
     dirs.push(root);
@@ -233,7 +240,8 @@ describe("build planner", () => {
     expect(pkg.workspaces).toEqual(["apps/*", "packages/*"]);
     expect(pkg.author).toBe("Ada <ada@example.com>");
     expect(pkg.description).toBe("Android smoke");
-    expect(pkg.scripts["dev:android"]).toBe("bun run --cwd apps/mobile start");
+    expect(pkg.scripts["dev:android"]).toBe("magic-pwa dev android");
+    expect(pkg.scripts["build:android:release"]).toBe("magic-pwa build android --release");
     expect(pkg.scripts["verify:android"]).toBe("bun run --cwd apps/mobile verify");
     expect(pkg.devDependencies.typescript).toBe("~6.0.3");
     expect(pkg.devDependencies["@involvex/magic-pwa"]).toMatch(/^\^\d+\.\d+\.\d+$/);
@@ -252,7 +260,18 @@ describe("build planner", () => {
     expect(expoPkg.dependencies["@dr.pogodin/react-native-static-server"]).toBeUndefined();
     expect(expoPkg.devDependencies.typescript).toBe("~6.0.3");
     expect(expoPkg.scripts.verify).toBe("bunx expo install --fix && bunx expo-doctor --verbose");
+    expect(expoPkg.scripts["android:release"]).toBe("expo run:android --variant release");
     expect(config.android.staticServer).toBe(false);
+
+    const appJson = JSON.parse(
+      await readFile(path.join(directory, "apps/mobile/app.json"), "utf8"),
+    );
+    expect(appJson.expo.android.usesCleartextTraffic).toBe(true);
+
+    const devHost = JSON.parse(
+      await readFile(path.join(directory, "apps/mobile/dev-host.json"), "utf8"),
+    );
+    expect(devHost.url).toBeNull();
   });
 
   test("staticServer adds native loopback deps to mobile package", async () => {

@@ -15,6 +15,8 @@ import { StatusBar } from "expo-status-bar";
 import * as Haptics from "expo-haptics";
 import { WebView, type WebViewMessageEvent } from "react-native-webview";
 import config from "./magic.config.json";
+import detectedHost from "./dev-host.json";
+import { androidUsesBundledWeb } from "./load-mode";
 import { resolvePwaUrl, urlModeHelp } from "./resolve-pwa-url";
 import { BUNDLE_FILE_URI, startBundleUri } from "./start-bundle-uri";
 
@@ -25,8 +27,11 @@ type BridgeMessage =
   | { type: "TOAST"; payload?: { message?: string } };
 
 type MagicConfig = typeof config & { staticServer?: boolean };
+type DevHostConfig = { url?: string | null };
 
 const magicConfig = config as MagicConfig;
+const detectedHostUrl = (detectedHost as DevHostConfig).url ?? null;
+const useBundledWeb = androidUsesBundledWeb(__DEV__, magicConfig.mode as "url" | "bundle");
 
 function parseBridgeMessage(raw: string): BridgeMessage | null {
   try {
@@ -45,19 +50,19 @@ export default function App() {
   const stopServerRef = useRef<(() => Promise<void>) | null>(null);
   const [canGoBack, setCanGoBack] = useState(false);
   const [hasError, setHasError] = useState(false);
-  const [booting, setBooting] = useState(magicConfig.mode === "bundle");
+  const [booting, setBooting] = useState(useBundledWeb);
   const [sourceUri, setSourceUri] = useState<string | null>(
-    magicConfig.mode === "url" ? resolvePwaUrl(magicConfig.url ?? null) : null,
+    useBundledWeb ? null : resolvePwaUrl(magicConfig.url ?? null, detectedHostUrl),
   );
 
-  const configuredUrl = magicConfig.mode === "url" ? (magicConfig.url ?? null) : null;
+  const configuredUrl = !useBundledWeb ? (magicConfig.url ?? null) : null;
 
   useEffect(() => {
     let cancelled = false;
 
     const boot = async () => {
-      if (magicConfig.mode === "url") {
-        setSourceUri(resolvePwaUrl(configuredUrl));
+      if (!useBundledWeb) {
+        setSourceUri(resolvePwaUrl(configuredUrl, detectedHostUrl));
         setBooting(false);
         return;
       }
@@ -164,8 +169,8 @@ export default function App() {
 
   const retry = () => {
     setHasError(false);
-    if (magicConfig.mode === "url") {
-      setSourceUri(resolvePwaUrl(configuredUrl));
+    if (!useBundledWeb) {
+      setSourceUri(resolvePwaUrl(configuredUrl, detectedHostUrl));
       webViewRef.current?.reload();
       return;
     }
@@ -203,12 +208,12 @@ export default function App() {
         {showFallback ? (
           <View style={styles.fallback}>
             <Text style={styles.fallbackTitle}>
-              {magicConfig.mode === "bundle" ? "Bundle not ready" : "Connection failed"}
+              {useBundledWeb ? "Bundle not ready" : "Connection failed"}
             </Text>
             <Text style={styles.fallbackText}>
-              {magicConfig.mode === "bundle"
+              {useBundledWeb
                 ? [
-                    "Run magic-pwa build android (bundle mode), then open a Dev Client / installed APK.",
+                    "Run magic-pwa build android --release (or mode: bundle), then open the installed APK.",
                     magicConfig.staticServer
                       ? "staticServer is on — needs macOS/Linux host builds; falls back to file:// if the native server fails."
                       : `Fallback URI: ${BUNDLE_FILE_URI}`,

@@ -88,6 +88,16 @@ describe("targets", () => {
     expect(parseBuildArgs(["electron", "--portable"])).toEqual({
       target: "electron",
       portable: true,
+      release: false,
+      rest: [],
+    });
+  });
+
+  test("parseBuildArgs reads android --release", () => {
+    expect(parseBuildArgs(["android", "--release"])).toEqual({
+      target: "android",
+      portable: false,
+      release: true,
       rest: [],
     });
   });

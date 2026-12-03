@@ -2,6 +2,7 @@ import pc from "picocolors";
 import { logger } from "@involvex/magic-pwa-core";
 import { createCommand } from "./commands/create";
 import { buildCommand } from "./commands/build";
+import { devCommand } from "./commands/dev";
 import { doctorCommand } from "./commands/doctor";
 
 function printHelp(): void {
@@ -14,12 +15,15 @@ ${pc.cyan("Usage:")}
                          [--no-web] [--no-electron] [--no-chrome] [--no-android]
                          [--no-git] [--ci|--no-ci] [--release|--no-release]
                          [--tooling|--no-tooling]
-  magic-pwa build [web|electron|chrome|android] [--portable]
+  magic-pwa build [web|electron|chrome|android] [--portable] [--release]
+  magic-pwa dev android
   magic-pwa doctor
 
 ${pc.cyan("Examples:")}
   bunx @involvex/magic-pwa create my-app --template basic --author "Ada <ada@example.com>"
   magic-pwa build electron --portable
+  magic-pwa build android --release
+  magic-pwa dev android
   magic-pwa build
 `);
 }
@@ -38,6 +42,9 @@ async function main(): Promise<void> {
       break;
     case "build":
       await buildCommand(argv);
+      break;
+    case "dev":
+      await devCommand(argv);
       break;
     case "doctor":
       await doctorCommand(argv);

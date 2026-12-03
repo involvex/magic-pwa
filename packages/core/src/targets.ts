@@ -36,15 +36,21 @@ export function resolveTargets(config: MagicPwaConfig, requested?: string | null
 export function parseBuildArgs(argv: string[]): {
   target: BuildTarget | null;
   portable: boolean;
+  release: boolean;
   rest: string[];
 } {
   const rest: string[] = [];
   let target: BuildTarget | null = null;
   let portable = false;
+  let release = false;
 
   for (const arg of argv) {
     if (arg === "--portable") {
       portable = true;
+      continue;
+    }
+    if (arg === "--release") {
+      release = true;
       continue;
     }
     if (arg.startsWith("-")) {
@@ -61,5 +67,5 @@ export function parseBuildArgs(argv: string[]): {
     rest.push(arg);
   }
 
-  return { target, portable, rest };
+  return { target, portable, release, rest };
 }
