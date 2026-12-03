@@ -37,7 +37,7 @@ Electron loads the electron-vite renderer (dev server / `out/renderer`). It does
 ## CLI
 
 ```bash
-magic-pwa create <name> [--template basic|blank|vue|svelte] [--no-web] [--no-electron] [--no-chrome] [--no-android]
+magic-pwa create <name> [--template basic|blank|vue|vue-blank|svelte|svelte-blank] [--no-web] [--no-electron] [--no-chrome] [--no-android]
 magic-pwa build [web|electron|chrome|android] [--portable]
 magic-pwa doctor
 ```

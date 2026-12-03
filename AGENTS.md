@@ -12,7 +12,7 @@
 - `bun run changeset` — add a changeset after user-facing work
 - `bun run changeset:version` / `bun run changeset:publish` — used by Release workflow (needs repo secret `NPM_TOKEN`; see `.changeset/README.md`)
 - `bun run magic-pwa -- create <name>` — scaffold via local CLI
-- `bun packages/cli/src/index.ts create <name> --template basic|blank|vue|svelte`
+- `bun packages/cli/src/index.ts create <name> --template basic|blank|vue|vue-blank|svelte|svelte-blank`
 - In a generated app: `bun run dev`, `bun run build`, `bun run build:portable`, `bun run doctor`
 - Local smoke (before npm publish): `bun link` core+cli → create app → `"@involvex/magic-pwa": "link:@involvex/magic-pwa"` → `build:web` / `build:electron` (never auto `adb install`)
 
@@ -51,6 +51,7 @@
 - Android assemble prints `adb install -r …`; never auto-run install/start on devices
 - Release needs repo secret `NPM_TOKEN`; workflow writes `~/.npmrc` before publish. npm can lag a few minutes after `+ pkg@version`
 - Stale “Version Packages” PRs after a successful publish should be closed (do not re-merge the same bump)
+- GitHub Releases use `vX.Y.Z`; Changesets also expects `@involvex/<pkg>@X.Y.Z` package tags (GitHub rejects `@…` as a release `tag_name`)
 
 ## Current work
 

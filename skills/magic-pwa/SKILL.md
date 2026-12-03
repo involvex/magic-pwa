@@ -33,7 +33,7 @@ npx skills add https://github.com/involvex/magic-pwa.git
 ## Create a project
 
 ```bash
-bunx @involvex/magic-pwa create <name> --template basic|blank|vue|svelte --app-id com.example.app \
+bunx @involvex/magic-pwa create <name> --template basic|blank|vue|vue-blank|svelte|svelte-blank --app-id com.example.app \
   --author "Name <email@domain>" --description "Short app summary"
 # disable targets: --no-web --no-electron --no-chrome --no-android
 # git / Actions: --no-git  |  --ci / --no-ci  |  --release / --no-release

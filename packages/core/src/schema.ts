@@ -1,7 +1,18 @@
 import { z } from "zod";
 
-export const PwaTemplateSchema = z.enum(["basic", "blank", "vue", "svelte"]);
+export const PwaTemplateSchema = z.enum([
+  "basic",
+  "blank",
+  "vue",
+  "vue-blank",
+  "svelte",
+  "svelte-blank",
+]);
 export type PwaTemplate = z.infer<typeof PwaTemplateSchema>;
+
+export function isBlankTemplate(template: PwaTemplate): boolean {
+  return template === "blank" || template.endsWith("-blank");
+}
 
 export const BuildTargetSchema = z.enum(["web", "electron", "chrome", "android"]);
 export type BuildTarget = z.infer<typeof BuildTargetSchema>;
@@ -91,7 +102,7 @@ export function createDefaultConfig(overrides: {
     ...overrides.targets,
   };
 
-  const isBlank = overrides.template === "blank";
+  const isBlank = isBlankTemplate(overrides.template);
 
   return defineConfig({
     name: overrides.name,

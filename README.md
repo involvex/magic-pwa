@@ -7,7 +7,7 @@ Scaffold Progressive Web Apps that ship to **Web**, **Electron** (electron-vite 
 ```bash
 bun install
 bun run link:cli   # also links @involvex/magic-pwa-core
-bun run magic-pwa -- create my-app --template basic|blank|vue|svelte --app-id com.example.myapp
+bun run magic-pwa -- create my-app --template basic|blank|vue|vue-blank|svelte|svelte-blank --app-id com.example.myapp
 cd my-app
 # until the package is on npm:
 #   "@involvex/magic-pwa": "link:@involvex/magic-pwa"

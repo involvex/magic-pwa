@@ -9,7 +9,7 @@ Ready to announce when you want — CLI is on npm and the agent skill installs f
 
 ```bash
 bunx @involvex/magic-pwa create my-app --template basic
-# or: --template blank | vue | svelte
+# or: --template blank | vue | vue-blank | svelte | svelte-blank
 
 npx skills add https://github.com/involvex/magic-pwa.git
 ```
