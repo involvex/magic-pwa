@@ -40,8 +40,9 @@ bunx @involvex/magic-pwa create <name> --template basic|blank|vue|vue-blank|svel
 # git / Actions: --no-git  |  --ci / --no-ci  |  --release / --no-release
 # tooling: --tooling / --no-tooling  (bun lint, fmt, check + bunfig.toml; default on)
 cd <kebab-name>
-bun install   # workspaces: apps/* + packages/*
+bun install   # workspaces: apps/* + packages/*; CLI dep is ^ the creating version
 bun run doctor
+bun run verify:android  # when android enabled: expo install --fix + expo-doctor
 bun run dev          # apps/desktop when electron enabled; else apps/web
 ```
 

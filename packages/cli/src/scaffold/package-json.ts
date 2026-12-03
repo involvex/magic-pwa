@@ -1,5 +1,23 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import type { MagicPwaConfig } from "@involvex/magic-pwa-core";
 import { resolveTemplateLayers, type UiFramework } from "./template-map";
+
+/** Match Expo SDK 58 `expo install --check` (apps/mobile). */
+export const EXPO_TYPESCRIPT = "~6.0.3";
+/** Default TS for non-Expo packages in the scaffold. */
+export const SCAFFOLD_TYPESCRIPT = "^5.9.3";
+
+let cachedCliVersion: string | undefined;
+
+export function cliPackageVersion(): string {
+  if (!cachedCliVersion) {
+    const pkgPath = join(dirname(fileURLToPath(import.meta.url)), "../../package.json");
+    cachedCliVersion = (JSON.parse(readFileSync(pkgPath, "utf8")) as { version: string }).version;
+  }
+  return cachedCliVersion;
+}
 
 export function workspacePackageName(slug: string, name: string): string {
   return `@${slug}/${name}`;
@@ -77,6 +95,7 @@ export function buildRootPackageJson(
   if (config.targets.android) {
     scripts["dev:android"] = "bun run --cwd apps/mobile start";
     scripts["build:android"] = "magic-pwa build android";
+    scripts["verify:android"] = "bun run --cwd apps/mobile verify";
   }
 
   if (options.tooling) {
@@ -93,9 +112,10 @@ export function buildRootPackageJson(
     workspaces: ["apps/*", "packages/*"],
     scripts,
     devDependencies: {
-      "@involvex/magic-pwa": "^0.2.0",
-      // Expo SDK 58 still ships with TypeScript 5.x tooling
-      typescript: "^5.9.3",
+      // Pin to the creating CLI so scaffolds get a matching builder (not a stale ^0.2.0)
+      "@involvex/magic-pwa": `^${cliPackageVersion()}`,
+      // When Android is on, match Expo's expected TS so workspace hoist satisfies expo-doctor
+      typescript: config.targets.android ? EXPO_TYPESCRIPT : SCAFFOLD_TYPESCRIPT,
     },
   };
 
@@ -116,7 +136,7 @@ export function buildUiPackageJson(config: MagicPwaConfig): Record<string, unkno
     type: "module",
     dependencies: frameworkRuntimeDeps(framework),
     devDependencies: {
-      typescript: "^5.9.3",
+      typescript: SCAFFOLD_TYPESCRIPT,
     },
   };
 }
@@ -139,7 +159,7 @@ export function buildWebPackageJson(config: MagicPwaConfig): Record<string, unkn
       ...frameworkDevDeps(framework),
       vite: "^8.4.1",
       "vite-plugin-pwa": "^2.0.0",
-      typescript: "^5.9.3",
+      typescript: SCAFFOLD_TYPESCRIPT,
     },
   };
 }
@@ -170,7 +190,7 @@ export function buildDesktopPackageJson(config: MagicPwaConfig): Record<string, 
       electron: "^45.6.0",
       "electron-builder": "^26.18.0",
       "electron-vite": "^6.0.0",
-      typescript: "^5.9.3",
+      typescript: SCAFFOLD_TYPESCRIPT,
     },
   };
 }
@@ -191,7 +211,7 @@ export function buildBrowserPackageJson(config: MagicPwaConfig): Record<string, 
     devDependencies: {
       ...frameworkDevDeps(framework),
       vite: "^8.4.1",
-      typescript: "^5.9.3",
+      typescript: SCAFFOLD_TYPESCRIPT,
     },
   };
 }
@@ -234,11 +254,12 @@ export function buildMobilePackageJson(config: MagicPwaConfig): Record<string, u
       start: "expo start",
       android: "expo run:android",
       prebuild: "expo prebuild --platform android",
+      verify: "bunx expo install --fix && bunx expo-doctor --verbose",
     },
     dependencies,
     devDependencies: {
       "@types/react": "^19.1.1",
-      typescript: "^5.9.3",
+      typescript: EXPO_TYPESCRIPT,
     },
   };
 }
