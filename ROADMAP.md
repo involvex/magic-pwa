@@ -6,9 +6,7 @@ _(empty — pick from Later)_
 
 ## Later
 
-- [ ] Vue/Svelte blank variants (`vue-blank` / `svelte-blank`)
 - [ ] Post SHARE.md publicly (manual; draft is ready — do not auto-post)
-- [ ] Backfill git tags + GitHub Releases for `@involvex/*@0.2.0` / `@0.3.0` if still missing after Release harden
 
 ## Done
 
@@ -31,3 +29,5 @@ _(empty — pick from Later)_
 - [x] Optional loopback static server for bundle-mode SPA routing (`android.staticServer`, macOS/Linux hosts)
 - [x] Share draft ready for bunx / skills add (SHARE.md — do not auto-post)
 - [x] Document / verify repo `NPM_TOKEN` for Release (`~/.npmrc` in workflow; both packages @0.3.0 on npm)
+- [x] Backfill git tags + GitHub Releases for `v0.2.0` / `v0.3.0` (+ `@involvex/*@…` package tags)
+- [x] Vue/Svelte blank variants (`--template vue-blank` / `svelte-blank`)

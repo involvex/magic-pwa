@@ -39,6 +39,21 @@ describe("schema", () => {
     }
   });
 
+  test("vue-blank and svelte-blank use blank-style defaults", () => {
+    for (const template of ["vue-blank", "svelte-blank", "blank"] as const) {
+      const config = createDefaultConfig({
+        name: "Demo",
+        slug: "demo",
+        appId: "com.example.demo",
+        template,
+      });
+      expect(MagicPwaConfigSchema.parse(config).template).toBe(template);
+      expect(config.pwa.themeColor).toBe("#ffffff");
+      expect(config.android.enableHaptics).toBe(false);
+      expect(config.chrome.permissions).toEqual([]);
+    }
+  });
+
   test("defineConfig rejects bad slug", () => {
     expect(() =>
       MagicPwaConfigSchema.parse({

@@ -12,7 +12,7 @@ Read this when editing config fields, project layout, or target-specific behavio
 | `description`                             | package.json / electron-builder summary                                                                |
 | `author`                                  | `Name` or `Name <email>` for package.json                                                              |
 | `version`                                 | semver string                                                                                          |
-| `template`                                | `basic` \| `blank`                                                                                     |
+| `template`                                | `basic` \| `blank` \| `vue` \| `vue-blank` \| `svelte` \| `svelte-blank`                               |
 | `targets.web/electron/chrome/android`     | booleans                                                                                               |
 | `pwa.startUrl`                            | default `/`                                                                                            |
 | `pwa.display`                             | `standalone` \| `minimal-ui` \| `fullscreen`                                                           |
@@ -63,7 +63,7 @@ Variant overlays (`basic` / `blank`) only replace renderer `App.tsx` (and basic 
 ## CLI surface
 
 ```text
-magic-pwa create <name> [--template basic|blank|vue|svelte] [--app-id …]
+magic-pwa create <name> [--template basic|blank|vue|vue-blank|svelte|svelte-blank] [--app-id …]
                         [--author …] [--description …]
                         [--no-web] [--no-electron] [--no-chrome] [--no-android]
                         [--no-git] [--ci|--no-ci] [--release|--no-release]

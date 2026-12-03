@@ -67,7 +67,9 @@ export async function createCommand(argv: string[]): Promise<void> {
     templateValue === "basic" ||
     templateValue === "blank" ||
     templateValue === "vue" ||
-    templateValue === "svelte"
+    templateValue === "vue-blank" ||
+    templateValue === "svelte" ||
+    templateValue === "svelte-blank"
   ) {
     templateFlag = templateValue;
   }
@@ -103,7 +105,13 @@ export async function createCommand(argv: string[]): Promise<void> {
         { value: "basic", label: "basic", hint: "React demo UI + platform bridge" },
         { value: "blank", label: "blank", hint: "React minimal shell" },
         { value: "vue", label: "vue", hint: "Vue 3 demo UI + platform bridge" },
+        { value: "vue-blank", label: "vue-blank", hint: "Vue 3 minimal shell" },
         { value: "svelte", label: "svelte", hint: "Svelte 5 demo UI + platform bridge" },
+        {
+          value: "svelte-blank",
+          label: "svelte-blank",
+          hint: "Svelte 5 minimal shell",
+        },
       ],
       initialValue: "basic",
     });

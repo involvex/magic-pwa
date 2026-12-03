@@ -44,6 +44,20 @@ describe("scaffold", () => {
     expect(svelte).toContain("src/renderer/src/App.svelte");
     expect(svelte).toContain("src/renderer/svelte.config.js");
     expect(svelte).toContain("src/renderer/src/components/PlatformPanel.svelte");
+
+    const vueBlank = listScaffoldFiles(
+      { web: true, electron: false, chrome: false, android: false },
+      "vue-blank",
+    );
+    expect(vueBlank).toContain("src/renderer/src/App.vue");
+    expect(vueBlank).not.toContain("src/renderer/src/components/PlatformPanel.vue");
+
+    const svelteBlank = listScaffoldFiles(
+      { web: true, electron: false, chrome: false, android: false },
+      "svelte-blank",
+    );
+    expect(svelteBlank).toContain("src/renderer/src/App.svelte");
+    expect(svelteBlank).not.toContain("src/renderer/src/components/PlatformPanel.svelte");
   });
 
   test("createProject writes tokens and skips disabled targets", async () => {
@@ -258,5 +272,31 @@ describe("build planner", () => {
     const electronCfg = await readFile(path.join(directory, "electron.vite.config.ts"), "utf8");
     expect(electronCfg).toContain("@sveltejs/vite-plugin-svelte");
     expect(electronCfg).not.toContain("VitePWA");
+  });
+
+  test("vue-blank and svelte-blank scaffold minimal App without PlatformPanel", async () => {
+    const root = await mkdtemp(path.join(tmpdir(), "magic-pwa-"));
+    dirs.push(root);
+
+    for (const template of ["vue-blank", "svelte-blank"] as const) {
+      const directory = path.join(root, template);
+      const config = createDefaultConfig({
+        name: "Blank App",
+        slug: template,
+        appId: `com.example.${template.replace(/-/g, "")}`,
+        template,
+        author: "Ada <ada@example.com>",
+        description: "Blank smoke",
+        targets: { electron: false, chrome: false, android: false },
+      });
+
+      await createProject({ name: "Blank App", directory, config });
+      const ext = template.startsWith("vue") ? "vue" : "svelte";
+      const app = await readFile(path.join(directory, `src/renderer/src/App.${ext}`), "utf8");
+      expect(app).toContain("Blank App");
+      expect(app).toContain("Blank Magic-PWA shell");
+      expect(app).not.toContain("PlatformPanel");
+      expect(app).not.toContain("{{APP_NAME}}");
+    }
   });
 });

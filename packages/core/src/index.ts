@@ -5,6 +5,7 @@ export {
   PwaTemplateSchema,
   createDefaultConfig,
   defineConfig,
+  isBlankTemplate,
   type BuildTarget,
   type ExpoLoadMode,
   type MagicPwaConfig,

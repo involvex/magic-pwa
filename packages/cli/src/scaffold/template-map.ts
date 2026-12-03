@@ -14,8 +14,12 @@ export function resolveTemplateLayers(template: PwaTemplate): TemplateLayers {
       return { framework: "react", variant: "blank" };
     case "vue":
       return { framework: "vue", variant: "basic" };
+    case "vue-blank":
+      return { framework: "vue", variant: "blank" };
     case "svelte":
       return { framework: "svelte", variant: "basic" };
+    case "svelte-blank":
+      return { framework: "svelte", variant: "blank" };
     case "basic":
     default:
       return { framework: "react", variant: "basic" };
