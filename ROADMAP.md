@@ -2,7 +2,7 @@
 
 ## Now
 
-_(empty — pick from Later)_
+- [ ] Polish/DX: deepen `magic-pwa doctor` first (Java/JDK checks, mobile-local Expo bin check, scaffold CLI version drift warning), then complete generated packaging assets (Chrome extension icons + minimal Electron build resources), and sync docs/skill metadata (`docs/`, `skills/magic-pwa`, stale `Plan.md`)
 
 ## Later
 
