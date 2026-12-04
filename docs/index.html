@@ -32,6 +32,7 @@
         <a href="#start">Start</a>
         <a href="#targets">Targets</a>
         <a href="#templates">Templates</a>
+        <a href="#doctor">Doctor</a>
         <a href="https://github.com/involvex/magic-pwa">GitHub</a>
       </nav>
     </header>
@@ -145,6 +146,25 @@ bun run dev</code></pre>
           <li><code>blank</code> React minimal</li>
           <li><code>vue</code> / <code>vue-blank</code></li>
           <li><code>svelte</code> / <code>svelte-blank</code></li>
+        </ul>
+      </section>
+
+      <section id="doctor" class="panel">
+        <h2>Doctor & packaging</h2>
+        <p>Run <code>bun run doctor</code> after create — it checks Bun/Node, Electron binaries, Android SDK/JDK, local Expo, and CLI version drift.</p>
+        <ul class="target-list">
+          <li>
+            <strong>Theme</strong>
+            <span><code>create --theme dark|light</code> (default dark)</span>
+          </li>
+          <li>
+            <strong>Android release</strong>
+            <span>APK embeds <code>file://</code> web-dist with inlined JS/CSS (plain Vite modules stay on Web)</span>
+          </li>
+          <li>
+            <strong>Icons</strong>
+            <span>PWA, Chrome MV3, Electron, and Expo share the Magic-PWA mark</span>
+          </li>
         </ul>
       </section>
     </main>

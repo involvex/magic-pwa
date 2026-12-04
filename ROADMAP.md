@@ -2,14 +2,16 @@
 
 ## Now
 
-- [ ] Polish/DX: deepen `magic-pwa doctor` first (Java/JDK checks, mobile-local Expo bin check, scaffold CLI version drift warning), then complete generated packaging assets (Chrome extension icons + minimal Electron build resources), and sync docs/skill metadata (`docs/`, `skills/magic-pwa`, stale `Plan.md`)
+_(empty — pick from Later)_
 
 ## Later
 
 - [ ] Post SHARE.md publicly (manual; draft is ready — do not auto-post)
+- [ ] Create-time interactive target multi-select (TTY mirror of `--no-*` flags)
 
 ## Done
 
+- [x] Polish/DX: deepen `magic-pwa doctor` (Java/JDK, mobile Expo bin, CLI version drift), Chrome + Electron packaging icons/entitlements, docs/skill/`Plan.md` sync
 - [x] CLI v0.1: `create` / `build` / `doctor` (web, electron-vite, chrome, expo-android)
 - [x] Bun lint / fmt / check scripts + `verify`
 - [x] GitHub repo `involvex/magic-pwa` + tag `v0.1.0`

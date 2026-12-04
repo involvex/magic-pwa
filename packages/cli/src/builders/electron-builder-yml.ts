@@ -17,18 +17,22 @@ asarUnpack:
   - resources/**
 win:
   executableName: ${config.slug}
+  icon: build/icon.png
 nsis:
   artifactName: ${config.slug}-\${version}-setup.\${ext}
   shortcutName: \${productName}
   uninstallDisplayName: \${productName}
   createDesktopShortcut: always
 mac:
+  icon: build/icon.png
+  entitlements: build/entitlements.mac.plist
   entitlementsInherit: build/entitlements.mac.plist
 dmg:
   artifactName: ${config.slug}-\${version}.\${ext}
 linux:
   target:
     - AppImage
+  icon: build/icon.png
   maintainer: ${config.author}
   category: Utility
 appImage:
