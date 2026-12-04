@@ -49,7 +49,7 @@
 - `--portable` is electron-only and passes `--win portable` without rewriting defaults in the YML permanently (YML is regenerated under `apps/desktop/` each electron build)
 - Nested `require('./web-dist/index.html')` is intentionally avoided in Expo
 - Bun installs Windows bins as `node_modules/.bin/*.exe` (not `.cmd`); `resolveLocalBin` prefers `.exe`
-- Scaffold `copyDir` copies `.png`/`.ico`/`.woff2`/`.webp` as bytes (skips token transform); regenerate icons with `bun scripts/gen-pwa-icons.ts`
+- Scaffold `copyDir` copies `.png`/`.ico`/`.woff2`/`.webp` as bytes (skips token transform); regenerate icons with `bun scripts/gen-pwa-icons.ts` (also writes `apps/browser/icons/icon-*.png` and `apps/desktop/build/icon.png`)
 - `expo` bin is resolved from `apps/mobile` then app-root `.bin` (workspaces may hoist)
 - Scaffolds set `"workspaces": ["apps/*", "packages/*"]` so one `bun install` covers all shells
 - Create prompts for package manager (`--pm bun|npm|pnpm|yarn`, default bun) and auto-install (`--install` / `--no-install`; TTY default yes, non-TTY default no)

@@ -8,7 +8,7 @@ description: >-
   PWA, electron-vite scaffold, or Expo WebView wrapper.
 metadata:
   author: involvex
-  version: "0.1.2"
+  version: "0.7.1"
 ---
 
 # Magic-PWA
@@ -35,7 +35,7 @@ npx skills add https://github.com/involvex/magic-pwa.git
 
 ```bash
 bunx @involvex/magic-pwa create <name> --template basic|blank|vue|vue-blank|svelte|svelte-blank --app-id com.example.app \
-  --author "Name <email@domain>" --description "Short app summary"
+  --author "Name <email@domain>" --description "Short app summary" --theme dark|light
 # disable targets: --no-web --no-electron --no-chrome --no-android
 # git / Actions: --no-git  |  --ci / --no-ci  |  --release / --no-release
 # package manager: --pm bun|npm|pnpm|yarn (default bun; prompts in TTY)

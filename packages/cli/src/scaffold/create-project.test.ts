@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { createDefaultConfig } from "@involvex/magic-pwa-core";
 import { createProject, listScaffoldFiles } from "./create-project";
-import { planElectronBuildArgs } from "../builders/electron-builder-yml";
+import { planElectronBuildArgs, renderElectronBuilderYml } from "../builders/electron-builder-yml";
 import { planElectronBuild } from "../builders/electron";
 import { planExpoPrebuild, planExpoRunAndroidRelease } from "../utils/spawn";
 import { applyTokens, tokensFromConfig } from "./tokens";
@@ -24,8 +24,12 @@ describe("scaffold", () => {
       "basic",
     );
     expect(files).not.toContain("apps/desktop/src/main/index.ts");
+    expect(files).not.toContain("apps/desktop/build/icon.png");
     expect(files).toContain("packages/ui/src/main.tsx");
     expect(files).toContain("apps/browser/manifest.json");
+    expect(files).toContain("apps/browser/icons/icon-16.png");
+    expect(files).toContain("apps/browser/icons/icon-48.png");
+    expect(files).toContain("apps/browser/icons/icon-128.png");
     expect(files).toContain("packages/ui/src/components/PlatformPanel.tsx");
   });
 
@@ -141,9 +145,74 @@ describe("scaffold", () => {
       expect([...icon192.subarray(0, 8)]).toEqual(pngMagic);
       const icon512 = await readFile(path.join(directory, "packages/ui/public/pwa-512.png"));
       expect([...icon512.subarray(0, 8)]).toEqual(pngMagic);
+
+      expect(written).toContain("apps/desktop/build/icon.png");
+      expect(written).toContain("apps/desktop/build/entitlements.mac.plist");
+      const desktopIcon = await readFile(path.join(directory, "apps/desktop/build/icon.png"));
+      expect([...desktopIcon.subarray(0, 8)]).toEqual(pngMagic);
+      const entitlements = await readFile(
+        path.join(directory, "apps/desktop/build/entitlements.mac.plist"),
+        "utf8",
+      );
+      expect(entitlements).toContain("com.apple.security.cs.allow-jit");
+      const builderYml = await readFile(
+        path.join(directory, "apps/desktop/electron-builder.yml"),
+        "utf8",
+      );
+      expect(builderYml).toContain("icon: build/icon.png");
+      expect(builderYml).toContain("entitlements: build/entitlements.mac.plist");
     },
     scaffoldTimeout,
   );
+
+  test(
+    "createProject scaffolds Chrome extension icons",
+    async () => {
+      const root = await mkdtemp(path.join(tmpdir(), "magic-pwa-"));
+      dirs.push(root);
+      const directory = path.join(root, "chrome-app");
+
+      const config = createDefaultConfig({
+        name: "Chrome App",
+        slug: "chrome-app",
+        appId: "com.example.chromeapp",
+        template: "blank",
+        targets: { electron: false, chrome: true, android: false },
+      });
+
+      const written = await createProject({
+        name: "Chrome App",
+        directory,
+        config,
+      });
+
+      expect(written).toContain("apps/browser/icons/icon-16.png");
+      expect(written).toContain("apps/browser/icons/icon-48.png");
+      expect(written).toContain("apps/browser/icons/icon-128.png");
+      const pngMagic = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+      const icon16 = await readFile(path.join(directory, "apps/browser/icons/icon-16.png"));
+      expect([...icon16.subarray(0, 8)]).toEqual(pngMagic);
+      const manifest = JSON.parse(
+        await readFile(path.join(directory, "apps/browser/manifest.json"), "utf8"),
+      );
+      expect(manifest.icons["128"]).toBe("icons/icon-128.png");
+      expect(manifest.action.default_icon["16"]).toBe("icons/icon-16.png");
+    },
+    scaffoldTimeout,
+  );
+
+  test("renderElectronBuilderYml points at scaffolded build assets", () => {
+    const config = createDefaultConfig({
+      name: "Pack App",
+      slug: "pack-app",
+      appId: "com.example.packapp",
+      template: "blank",
+    });
+    const yml = renderElectronBuilderYml(config);
+    expect(yml).toContain("icon: build/icon.png");
+    expect(yml).toContain("entitlements: build/entitlements.mac.plist");
+    expect(yml).toContain("entitlementsInherit: build/entitlements.mac.plist");
+  });
 
   test(
     "createProject tooling opt-in writes bunfig and scripts",

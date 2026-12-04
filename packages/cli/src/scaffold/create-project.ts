@@ -249,6 +249,8 @@ export function listScaffoldFiles(targets: TargetFlags, template: PwaTemplate): 
       "apps/desktop/electron.vite.config.ts",
       "apps/desktop/electron-builder.yml",
       "apps/desktop/tsconfig.node.json",
+      "apps/desktop/build/icon.png",
+      "apps/desktop/build/entitlements.mac.plist",
     );
   }
   if (targets.chrome) {
@@ -256,6 +258,9 @@ export function listScaffoldFiles(targets: TargetFlags, template: PwaTemplate): 
       "apps/browser/manifest.json",
       "apps/browser/background.ts",
       "apps/browser/vite.config.ts",
+      "apps/browser/icons/icon-16.png",
+      "apps/browser/icons/icon-48.png",
+      "apps/browser/icons/icon-128.png",
     );
   }
   if (targets.android) {

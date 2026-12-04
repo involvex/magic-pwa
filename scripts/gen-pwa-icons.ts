@@ -18,6 +18,14 @@ const MOBILE_ASSETS = path.resolve(
   import.meta.dir,
   "../packages/cli/templates/shared/apps/mobile/assets",
 );
+const CHROME_ICONS = path.resolve(
+  import.meta.dir,
+  "../packages/cli/templates/shared/apps/browser/icons",
+);
+const DESKTOP_BUILD = path.resolve(
+  import.meta.dir,
+  "../packages/cli/templates/shared/apps/desktop/build",
+);
 
 const BG = { r: 0x0f, g: 0x17, b: 0x2a };
 const FG = { r: 0x38, g: 0xbd, b: 0xf8 };
@@ -168,12 +176,26 @@ function encodePng(size: number): Buffer {
 
 mkdirSync(PUBLIC_DIR, { recursive: true });
 mkdirSync(MOBILE_ASSETS, { recursive: true });
+mkdirSync(CHROME_ICONS, { recursive: true });
+mkdirSync(DESKTOP_BUILD, { recursive: true });
 
 for (const size of [192, 512] as const) {
   const file = path.join(PUBLIC_DIR, `pwa-${size}.png`);
   writeFileSync(file, encodePng(size));
   console.log(`wrote ${file}`);
 }
+
+// Chrome MV3 toolbar / store icons
+for (const size of [16, 48, 128] as const) {
+  const file = path.join(CHROME_ICONS, `icon-${size}.png`);
+  writeFileSync(file, encodePng(size));
+  console.log(`wrote ${file}`);
+}
+
+// Electron-builder buildResources icon (PNG; builder converts per platform)
+const desktopIcon = encodePng(512);
+writeFileSync(path.join(DESKTOP_BUILD, "icon.png"), desktopIcon);
+console.log(`wrote ${path.join(DESKTOP_BUILD, "icon.png")}`);
 
 // Expo app icon + adaptive foreground (same mark, full-bleed BG)
 const icon1024 = encodePng(1024);

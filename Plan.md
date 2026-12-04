@@ -1,5 +1,7 @@
 # Magic-PWA
 
+> **Stale layout notes.** Prefer [AGENTS.md](./AGENTS.md), [skills/magic-pwa/SKILL.md](./skills/magic-pwa/SKILL.md), and [docs/](./docs/) for current commands and the `apps/*` + `packages/ui` workspace scaffold.
+
 Bun CLI that scaffolds a React + TypeScript PWA and builds it for **Web**, **electron-vite Desktop**, **Chrome MV3**, and **Expo Android**.
 
 ## Monorepo

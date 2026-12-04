@@ -1,8 +1,10 @@
 import { spawnSync } from "node:child_process";
 import { logger, type MagicPwaConfig } from "@involvex/magic-pwa-core";
+import { readFileSync } from "node:fs";
 import { findProjectRoot, loadProjectConfig, printConfigSummary } from "../utils/config-loader";
 import { pathExists } from "../utils/fs";
 import path from "node:path";
+import { cliPackageVersion } from "../scaffold/package-json";
 
 type CheckResult = { name: string; ok: boolean; detail: string };
 
@@ -18,6 +20,24 @@ function versionOf(cmd: string, args: string[]): string | null {
   const result = spawnSync(cmd, args, { encoding: "utf8" });
   if (result.status !== 0) return null;
   return (result.stdout || result.stderr || "").trim().split(/\r?\n/)[0] ?? null;
+}
+
+function readScaffoldCliRange(projectRoot: string): string | null {
+  const rootPackageJsonPath = path.join(projectRoot, "package.json");
+  try {
+    const raw = readFileSync(rootPackageJsonPath, "utf8");
+    const pkg = JSON.parse(raw) as {
+      devDependencies?: Record<string, string>;
+      dependencies?: Record<string, string>;
+    };
+    return (
+      pkg.devDependencies?.["@involvex/magic-pwa"] ??
+      pkg.dependencies?.["@involvex/magic-pwa"] ??
+      null
+    );
+  } catch {
+    return null;
+  }
 }
 
 export async function collectDoctorChecks(
@@ -99,14 +119,40 @@ export async function collectDoctorChecks(
         : "expo / npx not found — install expo in apps/mobile and use local bin",
     });
 
+    const javaPath = which("java");
+    checks.push({
+      name: "java",
+      ok: Boolean(javaPath),
+      detail: javaPath
+        ? `${versionOf("java", ["-version"]) ?? "version unavailable"} @ ${javaPath}`
+        : "not found on PATH (required for Android/Gradle builds)",
+    });
+
+    const javacPath = which("javac");
+    checks.push({
+      name: "javac",
+      ok: Boolean(javacPath),
+      detail: javacPath
+        ? `${versionOf("javac", ["-version"]) ?? "version unavailable"} @ ${javacPath}`
+        : "not found on PATH (JDK compiler required by Expo Android builds)",
+    });
+
     if (projectRoot) {
       const expoDir = path.join(projectRoot, "apps", "mobile");
+      const localExpoBin = path.join(expoDir, "node_modules", ".bin", "expo");
       checks.push({
         name: "apps/mobile/",
         ok: await pathExists(expoDir),
         detail: (await pathExists(expoDir))
           ? "present"
           : "missing — recreate with android target enabled",
+      });
+      checks.push({
+        name: "apps/mobile expo bin",
+        ok: await pathExists(localExpoBin),
+        detail: (await pathExists(localExpoBin))
+          ? "present"
+          : "missing — run bun install so mobile-local Expo tooling is available",
       });
     }
 
@@ -126,6 +172,23 @@ export async function collectDoctorChecks(
         detail: winHost
           ? "enabled but host is Windows — @dr.pogodin/react-native-static-server cannot build for Android here; use macOS/Linux or set staticServer: false"
           : "enabled — loopback SPA server for bundle mode (macOS/Linux host builds)",
+      });
+    }
+  }
+
+  if (projectRoot) {
+    const expected = `^${cliPackageVersion()}`;
+    const declared = readScaffoldCliRange(projectRoot);
+    const hasConfig = await pathExists(path.join(projectRoot, "magic-pwa.config.ts"));
+    if (hasConfig) {
+      checks.push({
+        name: "@involvex/magic-pwa version",
+        ok: declared === expected,
+        detail: declared
+          ? declared === expected
+            ? `matches scaffold CLI ${expected}`
+            : `scaffold uses ${declared}; current CLI is ${expected} (consider upgrading scaffold deps)`
+          : "not declared in root package.json (expected in devDependencies)",
       });
     }
   }
