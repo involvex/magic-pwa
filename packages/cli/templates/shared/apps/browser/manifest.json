@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "{{APP_NAME}}",
-  "description": "{{APP_NAME}} Chrome extension (Magic-PWA)",
+  "description": "{{APP_DESCRIPTION}}",
   "version": "0.1.0",
   "permissions": ["storage", "sidePanel"],
   "host_permissions": [],

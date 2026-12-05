@@ -112,6 +112,7 @@ export function buildRootPackageJson(
     private: true,
     description: config.description,
     author: config.author,
+    license: "MIT",
     type: "module",
     workspaces: ["apps/*", "packages/*"],
     scripts,

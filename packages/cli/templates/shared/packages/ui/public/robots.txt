@@ -1,0 +1,5 @@
+# Edit for your production host. Disallow sensitive paths if you add an API.
+User-agent: *
+Allow: /
+
+Sitemap: /sitemap.xml

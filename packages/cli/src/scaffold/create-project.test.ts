@@ -102,6 +102,7 @@ describe("scaffold", () => {
       expect(pkg.scripts.lint).toBeUndefined();
       expect(pkg.description).toContain("Demo App");
       expect(pkg.author).toBe("Unknown");
+      expect(pkg.license).toBe("MIT");
       expect(pkg.workspaces).toEqual(["apps/*", "packages/*"]);
       expect(pkg.trustedDependencies).toEqual(["electron", "electron-winstaller"]);
       expect(pkg.devDependencies["@involvex/magic-pwa"]).toMatch(/^\^\d+\.\d+\.\d+$/);
@@ -133,12 +134,51 @@ describe("scaffold", () => {
 
       const app = await readFile(path.join(directory, "packages/ui/src/App.tsx"), "utf8");
       expect(app).toContain("PlatformPanel");
+      expect(app).toContain("Demo App — multi-target PWA");
+      expect(app).not.toContain("{{APP_DESCRIPTION}}");
+
+      const html = await readFile(path.join(directory, "packages/ui/index.html"), "utf8");
+      expect(html).toContain('name="description" content="Demo App — multi-target PWA"');
+      expect(html).toContain('property="og:title" content="Demo App"');
+      expect(html).toContain('property="og:description" content="Demo App — multi-target PWA"');
+      expect(html).toContain('rel="apple-touch-icon" href="./pwa-192.png"');
+      expect(html).not.toContain("{{APP_DESCRIPTION}}");
+
+      const readme = await readFile(path.join(directory, "README.md"), "utf8");
+      expect(readme).toContain("Demo App — multi-target PWA");
+      expect(readme).toContain("magic-pwa completions");
+      expect(readme).toContain("Quick start");
+      expect(readme).not.toContain("{{APP_DESCRIPTION}}");
+
+      const license = await readFile(path.join(directory, "LICENSE"), "utf8");
+      expect(license).toContain("MIT License");
+      expect(license).toContain("Unknown");
+      expect(license).not.toContain("{{APP_AUTHOR}}");
+      expect(license).not.toContain("{{YEAR}}");
+
+      const contributing = await readFile(path.join(directory, "CONTRIBUTING.md"), "utf8");
+      expect(contributing).toContain("Demo App");
+      expect(contributing).not.toContain("{{APP_NAME}}");
+
+      const editorconfig = await readFile(path.join(directory, ".editorconfig"), "utf8");
+      expect(editorconfig).toContain("indent_size = 2");
+
+      const robots = await readFile(path.join(directory, "packages/ui/public/robots.txt"), "utf8");
+      expect(robots).toContain("Sitemap: /sitemap.xml");
+      const sitemap = await readFile(
+        path.join(directory, "packages/ui/public/sitemap.xml"),
+        "utf8",
+      );
+      expect(sitemap).toContain("urlset");
 
       const webCfg = await readFile(path.join(directory, "apps/web/vite.config.ts"), "utf8");
       expect(webCfg).toContain("pwa-192.png");
       expect(webCfg).toContain("pwa-512.png");
       expect(webCfg).toContain('purpose: "any maskable"');
       expect(webCfg).toContain("packages/ui");
+      expect(webCfg).toContain('description: "Demo App — multi-target PWA"');
+      expect(webCfg).toContain("robots.txt");
+      expect(webCfg).not.toContain("{{APP_DESCRIPTION}}");
 
       const pngMagic = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
       const icon192 = await readFile(path.join(directory, "packages/ui/public/pwa-192.png"));
@@ -197,6 +237,7 @@ describe("scaffold", () => {
       );
       expect(manifest.icons["128"]).toBe("icons/icon-128.png");
       expect(manifest.action.default_icon["16"]).toBe("icons/icon-16.png");
+      expect(manifest.description).toBe("Chrome App — multi-target PWA");
     },
     scaffoldTimeout,
   );
@@ -258,12 +299,29 @@ describe("scaffold", () => {
         slug: "x",
         appId: "com.x",
         template: "blank",
+        description: "X description",
+        author: "Pat",
       }),
       "npm",
     );
     expect(applyTokens("Hello {{APP_NAME}} ({{APP_SLUG}}) via {{PM_INSTALL}}", tokens)).toBe(
       "Hello X (x) via npm install",
     );
+    expect(applyTokens("{{APP_DESCRIPTION}} by {{APP_AUTHOR}} ({{YEAR}})", tokens)).toBe(
+      `X description by Pat (${new Date().getFullYear()})`,
+    );
+  });
+
+  test("listScaffoldFiles includes polish stubs", () => {
+    const files = listScaffoldFiles(
+      { web: true, electron: false, chrome: false, android: false },
+      "basic",
+    );
+    expect(files).toContain(".editorconfig");
+    expect(files).toContain("LICENSE");
+    expect(files).toContain("CONTRIBUTING.md");
+    expect(files).toContain("packages/ui/public/robots.txt");
+    expect(files).toContain("packages/ui/public/sitemap.xml");
   });
 });
 

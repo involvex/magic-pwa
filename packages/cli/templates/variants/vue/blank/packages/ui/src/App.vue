@@ -7,6 +7,7 @@ const base = import.meta.env.BASE_URL;
     <img class="mark" :src="`${base}favicon.svg`" width="48" height="48" alt="" />
     <p class="eyebrow">Magic-PWA</p>
     <h1>{{APP_NAME}}</h1>
+    <p>{{APP_DESCRIPTION}}</p>
     <p>Blank Magic-PWA shell. Edit <code>packages/ui/src/App.vue</code>.</p>
   </main>
 </template>

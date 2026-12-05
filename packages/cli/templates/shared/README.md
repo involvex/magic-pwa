@@ -1,6 +1,30 @@
 # {{APP_NAME}}
 
+{{APP_DESCRIPTION}}
+
 Scaffolded with [`@involvex/magic-pwa`](https://www.npmjs.com/package/@involvex/magic-pwa).
+
+## Quick start
+
+```bash
+{{PM_INSTALL}}
+{{PM_RUN_DEV}}
+```
+
+Web PWA (LAN `:5173`, needed for Expo Android URL mode):
+
+```bash
+{{PM_RUN_DEV_WEB}}
+```
+
+Optional CLI tab completion (install the Magic-PWA CLI globally or via `bunx`):
+
+```bash
+# PowerShell
+magic-pwa completions powershell | Out-String | Invoke-Expression
+# bash / zsh / fish
+eval "$(magic-pwa completions bash)"
+```
 
 ## Layout
 
@@ -39,3 +63,10 @@ packages/
 ## Targets
 
 Edit `magic-pwa.config.ts` (`defineConfig`) to toggle web / electron / chrome / android and Android load mode (`url` | `bundle`).
+
+## Repo hygiene
+
+- `LICENSE` — MIT (replace if you need a different license)
+- `CONTRIBUTING.md` — short contribution notes
+- `.editorconfig` — shared editor defaults
+- `packages/ui/public/robots.txt` + `sitemap.xml` — SEO stubs (edit for your deploy URL)

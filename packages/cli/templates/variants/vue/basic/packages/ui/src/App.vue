@@ -60,7 +60,8 @@ function setMode(mode: ThemeMode) {
         <img class="mark" :src="`${base}favicon.svg`" width="56" height="56" alt="" />
         <p class="eyebrow">Magic-PWA</p>
         <h1>{{APP_NAME}}</h1>
-        <p>
+        <p>{{APP_DESCRIPTION}}</p>
+        <p class="lede">
           One Vue renderer → Web PWA, electron-vite desktop, Chrome side panel, and Expo Android
           WebView.
         </p>
@@ -159,8 +160,11 @@ h1 {
   margin: 0 0 0.75rem;
   font-size: clamp(1.8rem, 4vw, 2.4rem);
 }
-.lede,
-.hero p:last-child {
+.hero > p {
+  margin: 0 0 0.75rem;
+  max-width: 36rem;
+}
+.lede {
   color: var(--mp-muted);
   margin: 0 0 1.25rem;
 }

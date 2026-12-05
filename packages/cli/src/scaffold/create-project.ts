@@ -229,9 +229,14 @@ export function listScaffoldFiles(targets: TargetFlags, template: PwaTemplate): 
     "packages/ui/src/lib/theme.ts",
     "packages/ui/src/lib/hash-route.ts",
     "packages/ui/src/styles.css",
+    "packages/ui/public/robots.txt",
+    "packages/ui/public/sitemap.xml",
     "tsconfig.json",
     "packages/ui/tsconfig.json",
     "_gitignore",
+    ".editorconfig",
+    "LICENSE",
+    "CONTRIBUTING.md",
     "README.md",
   ];
 
