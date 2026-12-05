@@ -1,5 +1,13 @@
 # @involvex/magic-pwa
 
+## 0.8.1
+
+### Patch Changes
+
+- 752d836: Prompt for build targets at `create` time on TTY (multi-select); `--no-*` flags still win and non-TTY keeps all targets on.
+- Updated dependencies [752d836]
+  - @involvex/magic-pwa-core@0.8.1
+
 ## 0.8.0
 
 ### Minor Changes
