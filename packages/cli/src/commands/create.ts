@@ -2,12 +2,17 @@ import path from "node:path";
 import * as p from "@clack/prompts";
 import pc from "picocolors";
 import {
+  ALL_TARGETS,
   createDefaultConfig,
+  hasNoTargetFlags,
   parseNoTargetFlags,
+  resolveCreateTargetFlags,
   toAppId,
   toKebabCase,
+  type BuildTarget,
   type PwaTemplate,
   type ScaffoldTheme,
+  type TargetFlags,
 } from "@involvex/magic-pwa-core";
 import { createProject } from "../scaffold/create-project";
 import { initGitRepo } from "../scaffold/git-init";
@@ -86,9 +91,36 @@ async function resolvePackageManager(argv: string[]): Promise<PackageManager> {
   return answered as PackageManager;
 }
 
+async function resolveCreateTargets(argv: string[]): Promise<Partial<TargetFlags>> {
+  const flagOverrides = parseNoTargetFlags(argv);
+  if (hasNoTargetFlags(argv) || !process.stdin.isTTY) {
+    return resolveCreateTargetFlags({ flagOverrides });
+  }
+
+  const answered = await p.multiselect({
+    message: "Build targets (space to toggle)",
+    options: [
+      { value: "web", label: "Web", hint: "Vite + vite-plugin-pwa" },
+      { value: "electron", label: "Electron", hint: "electron-vite desktop" },
+      { value: "chrome", label: "Chrome", hint: "MV3 side panel" },
+      { value: "android", label: "Android", hint: "Expo WebView" },
+    ],
+    initialValues: [...ALL_TARGETS],
+    required: true,
+  });
+  if (isCancel(answered)) {
+    p.cancel("Cancelled");
+    process.exit(0);
+  }
+
+  return resolveCreateTargetFlags({
+    flagOverrides: {},
+    selected: answered as BuildTarget[],
+  });
+}
+
 export async function createCommand(argv: string[]): Promise<void> {
   const positional = positionalArgs(argv);
-  const flags = parseNoTargetFlags(argv);
   const skipGit = hasFlag(argv, "--no-git");
   const ciMode = resolveOptIn(argv, "--ci", "--no-ci");
   const releaseMode = resolveOptIn(argv, "--release", "--no-release");
@@ -227,6 +259,7 @@ export async function createCommand(argv: string[]): Promise<void> {
   }
 
   const packageManager = await resolvePackageManager(argv);
+  const targetFlags = await resolveCreateTargets(argv);
 
   const wantCi = await confirmOptIn("Scaffold GitHub Actions CI workflow?", ciMode);
   const wantRelease = await confirmOptIn(
@@ -260,7 +293,7 @@ export async function createCommand(argv: string[]): Promise<void> {
     template,
     description,
     author,
-    targets: flags,
+    targets: targetFlags,
     theme,
   });
 

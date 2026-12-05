@@ -16,8 +16,11 @@ export {
 
 export {
   ALL_TARGETS,
+  DEFAULT_TARGET_FLAGS,
+  hasNoTargetFlags,
   parseBuildArgs,
   parseNoTargetFlags,
+  resolveCreateTargetFlags,
   resolveTargets,
   type TargetFlags,
 } from "./targets";

@@ -14,6 +14,7 @@ ${pc.cyan("Usage:")}
                          [--author "Name <email>"] [--description "…"]
                          [--pm bun|npm|pnpm|yarn] [--install|--no-install]
                          [--no-web] [--no-electron] [--no-chrome] [--no-android]
+                         (TTY: interactive target multi-select when no --no-* flags)
                          [--no-git] [--ci|--no-ci] [--release|--no-release]
                          [--tooling|--no-tooling]
   magic-pwa build [web|electron|chrome|android] [--portable] [--release]
