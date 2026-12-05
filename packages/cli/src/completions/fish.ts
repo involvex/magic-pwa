@@ -1,11 +1,7 @@
-import {
-  BUILD_TARGETS,
-  CLI_COMMANDS,
-  COMPLETION_SHELLS,
-} from "../cli-manifest";
+import { BUILD_TARGETS, CLI_COMMANDS, COMPLETION_SHELLS } from "../cli-manifest";
 
 function fishEscape(value: string): string {
-  return value.replace(/'/g, "\\'");
+  return value.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
 }
 
 export function generateFishCompletions(): string {

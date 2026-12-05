@@ -32,13 +32,7 @@ describe("cli-manifest", () => {
   });
 
   test("top-level commands include completions", () => {
-    expect(topLevelCommandNames()).toEqual([
-      "create",
-      "build",
-      "dev",
-      "doctor",
-      "completions",
-    ]);
+    expect(topLevelCommandNames()).toEqual(["create", "build", "dev", "doctor", "completions"]);
   });
 
   test("isCompletionShell accepts supported shells", () => {
