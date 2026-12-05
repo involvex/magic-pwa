@@ -69,7 +69,10 @@ magic-pwa create <name> [--template basic|blank|vue|vue-blank|svelte|svelte-blan
 magic-pwa build [web|electron|chrome|android] [--portable] [--release]
 magic-pwa dev android
 magic-pwa doctor
+magic-pwa completions <powershell|bash|zsh|fish>
 ```
+
+Completions print an installable script to stdout (eval/source; no `completions install`).
 
 `doctor` checks Bun, Node, electron-vite, electron-builder, ANDROID_HOME, Expo; ADB is informational.
 

@@ -1,7 +1,9 @@
 import pc from "picocolors";
 import { logger } from "@involvex/magic-pwa-core";
+import { formatUsagePlain } from "./cli-manifest";
 import { createCommand } from "./commands/create";
 import { buildCommand } from "./commands/build";
+import { completionsCommand } from "./commands/completions";
 import { devCommand } from "./commands/dev";
 import { doctorCommand } from "./commands/doctor";
 
@@ -10,16 +12,11 @@ function printHelp(): void {
 ${pc.bold("magic-pwa")} — scaffold & build multi-target PWAs
 
 ${pc.cyan("Usage:")}
-  magic-pwa create <name> [--template basic|blank|vue|vue-blank|svelte|svelte-blank] [--theme dark|light] [--app-id com.example.app]
-                         [--author "Name <email>"] [--description "…"]
-                         [--pm bun|npm|pnpm|yarn] [--install|--no-install]
-                         [--no-web] [--no-electron] [--no-chrome] [--no-android]
-                         (TTY: interactive target multi-select when no --no-* flags)
-                         [--no-git] [--ci|--no-ci] [--release|--no-release]
-                         [--tooling|--no-tooling]
-  magic-pwa build [web|electron|chrome|android] [--portable] [--release]
-  magic-pwa dev android
-  magic-pwa doctor
+${formatUsagePlain()}
+
+${pc.cyan("Completions:")}
+  magic-pwa completions powershell | Out-String | Invoke-Expression
+  eval "$(magic-pwa completions bash)"
 
 ${pc.cyan("Examples:")}
   bunx @involvex/magic-pwa create my-app --template basic --author "Ada <ada@example.com>"
@@ -50,6 +47,9 @@ async function main(): Promise<void> {
       break;
     case "doctor":
       await doctorCommand(argv);
+      break;
+    case "completions":
+      await completionsCommand(argv);
       break;
     default:
       logger.error(`Unknown command: ${command}`);

@@ -8,7 +8,7 @@ description: >-
   PWA, electron-vite scaffold, or Expo WebView wrapper.
 metadata:
   author: involvex
-  version: "0.7.1"
+  version: "0.8.0"
 ---
 
 # Magic-PWA
@@ -65,6 +65,17 @@ bun link --cwd packages/core && bun link --cwd packages/cli
 # in the app package.json:
 #   "@involvex/magic-pwa": "link:@involvex/magic-pwa"
 # Do NOT use "file:…" — workspace:* for core breaks under file: installs
+```
+
+## Completions
+
+```bash
+# PowerShell (current session)
+magic-pwa completions powershell | Out-String | Invoke-Expression
+# bash / zsh
+eval "$(magic-pwa completions bash)"
+# fish
+magic-pwa completions fish > ~/.config/fish/completions/magic-pwa.fish
 ```
 
 ## Build

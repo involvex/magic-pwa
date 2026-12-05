@@ -10,6 +10,7 @@ _(empty — pick from Later)_
 
 ## Done
 
+- [x] Shell completions: `magic-pwa completions <powershell|bash|zsh|fish>` (stdout scripts)
 - [x] Create-time interactive target multi-select (TTY mirror of `--no-*` flags)
 - [x] Polish/DX: deepen `magic-pwa doctor` (Java/JDK, mobile Expo bin, CLI version drift), Chrome + Electron packaging icons/entitlements, docs/skill/`Plan.md` sync
 - [x] CLI v0.1: `create` / `build` / `doctor` (web, electron-vite, chrome, expo-android)

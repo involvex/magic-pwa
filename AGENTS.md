@@ -13,6 +13,7 @@
 - `bun run changeset:version` / `bun run changeset:publish` — used by Release workflow (needs repo secret `NPM_TOKEN`; see `.changeset/README.md`)
 - `bun run magic-pwa -- create <name>` — scaffold via local CLI
 - `bun packages/cli/src/index.ts create <name> --template basic|blank|vue|vue-blank|svelte|svelte-blank`
+- `magic-pwa completions <powershell|bash|zsh|fish>` — print installable tab-completion script (stdout; eval/source into the shell)
 - In a generated app: `bun run dev`, `bun run dev:android`, `bun run build`, `bun run build:android:release`, `bun run build:portable`, `bun run doctor`
 - Local smoke (before npm publish): `bun link` core+cli → create app → `"@involvex/magic-pwa": "link:@involvex/magic-pwa"` → `build:web` / `build:electron` (never auto `adb install`)
 
