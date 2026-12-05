@@ -37,6 +37,7 @@ npx skills add https://github.com/involvex/magic-pwa.git
 bunx @involvex/magic-pwa create <name> --template basic|blank|vue|vue-blank|svelte|svelte-blank --app-id com.example.app \
   --author "Name <email@domain>" --description "Short app summary" --theme dark|light
 # disable targets: --no-web --no-electron --no-chrome --no-android
+# (TTY create also offers a target multi-select when no --no-* flags are passed)
 # git / Actions: --no-git  |  --ci / --no-ci  |  --release / --no-release
 # package manager: --pm bun|npm|pnpm|yarn (default bun; prompts in TTY)
 # install: --install / --no-install (TTY default yes; non-TTY default no)

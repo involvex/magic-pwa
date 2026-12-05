@@ -7,10 +7,10 @@ _(empty — pick from Later)_
 ## Later
 
 - [ ] Post SHARE.md publicly (manual; draft is ready — do not auto-post)
-- [ ] Create-time interactive target multi-select (TTY mirror of `--no-*` flags)
 
 ## Done
 
+- [x] Create-time interactive target multi-select (TTY mirror of `--no-*` flags)
 - [x] Polish/DX: deepen `magic-pwa doctor` (Java/JDK, mobile Expo bin, CLI version drift), Chrome + Electron packaging icons/entitlements, docs/skill/`Plan.md` sync
 - [x] CLI v0.1: `create` / `build` / `doctor` (web, electron-vite, chrome, expo-android)
 - [x] Bun lint / fmt / check scripts + `verify`

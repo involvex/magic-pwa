@@ -53,6 +53,7 @@
 - `expo` bin is resolved from `apps/mobile` then app-root `.bin` (workspaces may hoist)
 - Scaffolds set `"workspaces": ["apps/*", "packages/*"]` so one `bun install` covers all shells
 - Create prompts for package manager (`--pm bun|npm|pnpm|yarn`, default bun) and auto-install (`--install` / `--no-install`; TTY default yes, non-TTY default no)
+- Create TTY multi-select for targets (web/electron/chrome/android); skipped when any `--no-*` flag is set; non-TTY keeps all on
 - Create prompts for optional lint/fmt/check (`--tooling` / `--no-tooling`; default on, including non-TTY) — Bun only; skipped for other PMs
 - Expo prebuild uses `CI=1` (not `--non-interactive`)
 - Create prompts / `--author` + `--description` (required by electron-builder package metadata)

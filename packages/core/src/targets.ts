@@ -21,6 +21,42 @@ export function parseNoTargetFlags(args: string[]): Partial<TargetFlags> {
   return result;
 }
 
+export const DEFAULT_TARGET_FLAGS: TargetFlags = {
+  web: true,
+  electron: true,
+  chrome: true,
+  android: true,
+};
+
+/** True when argv includes any `--no-<target>` create flag. */
+export function hasNoTargetFlags(args: string[]): boolean {
+  return Object.keys(parseNoTargetFlags(args)).length > 0;
+}
+
+/**
+ * Resolve create-time targets.
+ * Explicit `--no-*` flags win; otherwise a TTY multiselect selection is applied;
+ * non-interactive / no selection keeps every target on.
+ */
+export function resolveCreateTargetFlags(options: {
+  flagOverrides: Partial<TargetFlags>;
+  selected?: BuildTarget[] | null;
+}): TargetFlags {
+  if (Object.keys(options.flagOverrides).length > 0) {
+    return { ...DEFAULT_TARGET_FLAGS, ...options.flagOverrides };
+  }
+  if (options.selected && options.selected.length > 0) {
+    const selected = new Set(options.selected);
+    return {
+      web: selected.has("web"),
+      electron: selected.has("electron"),
+      chrome: selected.has("chrome"),
+      android: selected.has("android"),
+    };
+  }
+  return { ...DEFAULT_TARGET_FLAGS };
+}
+
 export function resolveTargets(config: MagicPwaConfig, requested?: string | null): BuildTarget[] {
   if (requested) {
     const target = BuildTargetSchema.parse(requested);
