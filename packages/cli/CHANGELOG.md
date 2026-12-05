@@ -1,5 +1,15 @@
 # @involvex/magic-pwa
 
+## 0.9.0
+
+### Minor Changes
+
+- 4202e09: Add `magic-pwa completions` for PowerShell, bash, zsh, and fish tab completion
+
+### Patch Changes
+
+- @involvex/magic-pwa-core@0.9.0
+
 ## 0.8.1
 
 ### Patch Changes
