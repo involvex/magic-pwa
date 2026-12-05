@@ -1,5 +1,11 @@
 # @involvex/magic-pwa-core
 
+## 0.8.0
+
+### Minor Changes
+
+- a01382e: Fix Android release white screen by inlining the web-dist entry for file:// loads, add Magic-PWA mark/icons, create-time light/dark theme prompt, and demo sample pages.
+
 ## 0.7.1
 
 No changes in this release.

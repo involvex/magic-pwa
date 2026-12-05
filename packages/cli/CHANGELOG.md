@@ -1,5 +1,17 @@
 # @involvex/magic-pwa
 
+## 0.8.0
+
+### Minor Changes
+
+- a01382e: Fix Android release white screen by inlining the web-dist entry for file:// loads, add Magic-PWA mark/icons, create-time light/dark theme prompt, and demo sample pages.
+
+### Patch Changes
+
+- f36b5a8: Scaffold Chrome MV3 icons and Electron build resources (icon.png + mac entitlements) so packaged targets ship with the Magic-PWA mark.
+- Updated dependencies [a01382e]
+  - @involvex/magic-pwa-core@0.8.0
+
 ## 0.7.1
 
 ### Patch Changes
