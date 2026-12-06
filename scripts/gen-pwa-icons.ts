@@ -1,5 +1,5 @@
 /**
- * One-shot: write padded maskable PNGs matching the shared favicon mark.
+ * One-shot: PWA / store icons + PWABuilder screenshot placeholders.
  * Run: bun scripts/gen-pwa-icons.ts
  *
  * Full-bleed opaque background (#0f172a); mark inset ~20% so a circular
@@ -174,16 +174,81 @@ function encodePng(size: number): Buffer {
   ]);
 }
 
+function encodeScreenshot(width: number, height: number): Buffer {
+  const surface = { r: 0x1e, g: 0x29, b: 0x3b };
+  const accent = { r: 0x38, g: 0xbd, b: 0xf8 };
+  const textBand = { r: 0x0f, g: 0x17, b: 0x2a };
+
+  const raw = Buffer.alloc((width * 4 + 1) * height);
+  let offset = 0;
+  const headerH = Math.round(height * 0.12);
+  const navH = Math.round(height * 0.08);
+
+  for (let y = 0; y < height; y++) {
+    raw[offset++] = 0;
+    for (let x = 0; x < width; x++) {
+      let r = surface.r;
+      let g = surface.g;
+      let b = surface.b;
+      if (y < headerH) {
+        r = textBand.r;
+        g = textBand.g;
+        b = textBand.b;
+      } else if (y < headerH + navH) {
+        r = 0x33;
+        g = 0x41;
+        b = 0x55;
+      } else if (x > width * 0.08 && x < width * 0.92 && y > height * 0.25 && y < height * 0.55) {
+        r = 0x15;
+        g = 0x23;
+        b = 0x42;
+      } else if (Math.hypot(x - width * 0.5, y - height * 0.78) < Math.min(width, height) * 0.06) {
+        r = accent.r;
+        g = accent.g;
+        b = accent.b;
+      }
+      raw[offset++] = r;
+      raw[offset++] = g;
+      raw[offset++] = b;
+      raw[offset++] = 255;
+    }
+  }
+
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(width, 0);
+  ihdr.writeUInt32BE(height, 4);
+  ihdr[8] = 8;
+  ihdr[9] = 6;
+  const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+  return Buffer.concat([
+    signature,
+    chunk("IHDR", ihdr),
+    chunk("IDAT", deflateSync(raw)),
+    chunk("IEND", new Uint8Array()),
+  ]);
+}
+
 mkdirSync(PUBLIC_DIR, { recursive: true });
 mkdirSync(MOBILE_ASSETS, { recursive: true });
 mkdirSync(CHROME_ICONS, { recursive: true });
 mkdirSync(DESKTOP_BUILD, { recursive: true });
 
-for (const size of [192, 512] as const) {
+for (const size of [48, 96, 128, 192, 256, 512] as const) {
   const file = path.join(PUBLIC_DIR, `pwa-${size}.png`);
   writeFileSync(file, encodePng(size));
   console.log(`wrote ${file}`);
 }
+
+for (const size of [192, 512] as const) {
+  const file = path.join(PUBLIC_DIR, `pwa-${size}-maskable.png`);
+  writeFileSync(file, encodePng(size));
+  console.log(`wrote ${file}`);
+}
+
+writeFileSync(path.join(PUBLIC_DIR, "screenshot-wide.png"), encodeScreenshot(1280, 720));
+console.log(`wrote ${path.join(PUBLIC_DIR, "screenshot-wide.png")}`);
+writeFileSync(path.join(PUBLIC_DIR, "screenshot-narrow.png"), encodeScreenshot(720, 1280));
+console.log(`wrote ${path.join(PUBLIC_DIR, "screenshot-narrow.png")}`);
 
 // Chrome MV3 toolbar / store icons
 for (const size of [16, 48, 128] as const) {

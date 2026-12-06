@@ -14,6 +14,9 @@ export default function App() {
       <p>
         Blank Magic-PWA shell. Edit <code>packages/ui/src/App.tsx</code>.
       </p>
+      <p>
+        <a href={`${import.meta.env.BASE_URL}privacy.html`}>Privacy policy</a>
+      </p>
       <style>{`
         .app {
           max-width: 40rem;
@@ -39,6 +42,9 @@ export default function App() {
           padding: 0.15rem 0.4rem;
           border-radius: 4px;
           color: var(--mp-text);
+        }
+        a {
+          color: var(--mp-accent);
         }
       `}</style>
     </main>

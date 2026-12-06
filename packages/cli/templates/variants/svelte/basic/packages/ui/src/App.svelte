@@ -100,9 +100,15 @@
             Light
           </button>
         </div>
+        <p class="legal">
+          <a href={`${base}privacy.html`}>Privacy policy</a>
+        </p>
       </section>
     {/if}
   </main>
+  <footer class="site-footer">
+    <a href={`${base}privacy.html`}>Privacy</a>
+  </footer>
 </div>
 
 <style>
@@ -195,5 +201,17 @@
     background: var(--mp-surface);
     color: var(--mp-text);
     font-weight: 600;
+  }
+  .legal {
+    margin-top: 1.25rem;
+  }
+  .legal a,
+  .site-footer a {
+    color: var(--mp-accent);
+  }
+  .site-footer {
+    text-align: center;
+    padding: 0 1rem 1.5rem;
+    font-size: 0.85rem;
   }
 </style>
