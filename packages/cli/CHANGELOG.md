@@ -1,5 +1,12 @@
 # @involvex/magic-pwa
 
+## 0.9.1
+
+### Patch Changes
+
+- 47ca597: Polish scaffolds: meta/OG tags, PWA description, README quick start, LICENSE/CONTRIBUTING/.editorconfig, robots/sitemap stubs
+- @involvex/magic-pwa-core@0.9.1
+
 ## 0.9.0
 
 ### Minor Changes
