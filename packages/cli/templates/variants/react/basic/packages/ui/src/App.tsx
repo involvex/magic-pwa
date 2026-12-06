@@ -118,9 +118,16 @@ export default function App() {
                 Light
               </button>
             </div>
+            <p className="legal">
+              <a href={`${import.meta.env.BASE_URL}privacy.html`}>Privacy policy</a>
+            </p>
           </section>
         ) : null}
       </main>
+
+      <footer className="site-footer">
+        <a href={`${import.meta.env.BASE_URL}privacy.html`}>Privacy</a>
+      </footer>
 
       <style>{`
         .shell { min-height: 100vh; }
@@ -202,6 +209,18 @@ export default function App() {
           background: var(--mp-surface);
           color: var(--mp-text);
           font-weight: 600;
+        }
+        .legal {
+          margin-top: 1.25rem;
+        }
+        .legal a,
+        .site-footer a {
+          color: var(--mp-accent);
+        }
+        .site-footer {
+          text-align: center;
+          padding: 0 1rem 1.5rem;
+          font-size: 0.85rem;
         }
       `}</style>
     </div>

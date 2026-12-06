@@ -172,13 +172,20 @@ describe("scaffold", () => {
       expect(sitemap).toContain("urlset");
 
       const webCfg = await readFile(path.join(directory, "apps/web/vite.config.ts"), "utf8");
-      expect(webCfg).toContain("pwa-192.png");
-      expect(webCfg).toContain("pwa-512.png");
-      expect(webCfg).toContain('purpose: "any maskable"');
+      expect(webCfg).toContain("pwa-config");
+      expect(webCfg).toContain("pwaManifest");
       expect(webCfg).toContain("packages/ui");
-      expect(webCfg).toContain('description: "Demo App — multi-target PWA"');
-      expect(webCfg).toContain("robots.txt");
       expect(webCfg).not.toContain("{{APP_DESCRIPTION}}");
+
+      const pwaCfg = await readFile(path.join(directory, "apps/web/pwa-config.ts"), "utf8");
+      expect(pwaCfg).toContain('description: "Demo App — multi-target PWA"');
+      expect(pwaCfg).toContain('id: "/"');
+      expect(pwaCfg).toContain("pwa-192-maskable.png");
+      expect(pwaCfg).toContain('purpose: "maskable"');
+      expect(pwaCfg).toContain("screenshot-wide.png");
+      expect(pwaCfg).toContain("privacy.html");
+      expect(pwaCfg).toContain("offline.html");
+      expect(pwaCfg).toContain("screenshots:");
 
       const pngMagic = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
       const icon192 = await readFile(path.join(directory, "packages/ui/public/pwa-192.png"));

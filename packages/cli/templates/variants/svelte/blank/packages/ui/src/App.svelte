@@ -8,6 +8,7 @@
   <h1>{{APP_NAME}}</h1>
   <p>{{APP_DESCRIPTION}}</p>
   <p>Blank Magic-PWA shell. Edit <code>packages/ui/src/App.svelte</code>.</p>
+  <p><a href={`${base}privacy.html`}>Privacy policy</a></p>
 </main>
 
 <style>
@@ -39,5 +40,8 @@
     padding: 0.15rem 0.4rem;
     border-radius: 4px;
     color: var(--mp-text);
+  }
+  a {
+    color: var(--mp-accent);
   }
 </style>
