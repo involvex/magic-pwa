@@ -2,11 +2,12 @@
 
 ## Now
 
-_(empty — pick from Later)_
+- [ ] Scaffold polish (meta/OG, README, LICENSE/CONTRIBUTING/.editorconfig, robots/sitemap) — PR in flight
 
 ## Later
 
 - [ ] Post SHARE.md publicly (manual; draft is ready — do not auto-post)
+- Store / Edge Add-ons packaging — out of scope until a dedicated hosted demo app exists (not the docs site)
 
 ## Done
 

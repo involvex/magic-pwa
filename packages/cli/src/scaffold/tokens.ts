@@ -5,6 +5,9 @@ export type ScaffoldTokens = {
   APP_NAME: string;
   APP_SLUG: string;
   APP_ID: string;
+  APP_DESCRIPTION: string;
+  APP_AUTHOR: string;
+  YEAR: string;
   TEMPLATE: PwaTemplate;
   ANDROID_PACKAGE: string;
   THEME: ScaffoldTheme;
@@ -44,6 +47,9 @@ export function tokensFromConfig(
     APP_NAME: config.name,
     APP_SLUG: config.slug,
     APP_ID: config.appId,
+    APP_DESCRIPTION: config.description,
+    APP_AUTHOR: config.author,
+    YEAR: String(new Date().getFullYear()),
     TEMPLATE: config.template,
     ANDROID_PACKAGE: config.android.packageName,
     THEME: resolvedTheme,
@@ -73,6 +79,9 @@ export function applyTokens(input: string, tokens: ScaffoldTokens): string {
     .replaceAll("{{APP_NAME}}", tokens.APP_NAME)
     .replaceAll("{{APP_SLUG}}", tokens.APP_SLUG)
     .replaceAll("{{APP_ID}}", tokens.APP_ID)
+    .replaceAll("{{APP_DESCRIPTION}}", tokens.APP_DESCRIPTION)
+    .replaceAll("{{APP_AUTHOR}}", tokens.APP_AUTHOR)
+    .replaceAll("{{YEAR}}", tokens.YEAR)
     .replaceAll("{{TEMPLATE}}", tokens.TEMPLATE)
     .replaceAll("{{ANDROID_PACKAGE}}", tokens.ANDROID_PACKAGE)
     .replaceAll("{{THEME}}", tokens.THEME)

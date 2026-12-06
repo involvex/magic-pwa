@@ -10,6 +10,7 @@ export default function App() {
       />
       <p className="eyebrow">Magic-PWA</p>
       <h1>{{APP_NAME}}</h1>
+      <p>{{APP_DESCRIPTION}}</p>
       <p>
         Blank Magic-PWA shell. Edit <code>packages/ui/src/App.tsx</code>.
       </p>

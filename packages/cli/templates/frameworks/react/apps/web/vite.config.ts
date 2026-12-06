@@ -20,10 +20,11 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["favicon.svg", "pwa-192.png", "pwa-512.png"],
+      includeAssets: ["favicon.svg", "pwa-192.png", "pwa-512.png", "robots.txt", "sitemap.xml"],
       manifest: {
         name: "{{APP_NAME}}",
         short_name: "{{APP_SLUG}}",
+        description: "{{APP_DESCRIPTION}}",
         start_url: "/",
         display: "standalone",
         theme_color: "{{THEME_COLOR}}",
