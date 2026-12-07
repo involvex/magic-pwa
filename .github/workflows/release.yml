@@ -44,14 +44,26 @@ jobs:
         env:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
 
+      # changesets/action@v2 reads CHANGESETS_OUTPUT from the CLI (v3 no longer prints "New tag:").
+      # create-github-releases stays false: scoped @pkg@ver tags are invalid GitHub Release tag_names.
+      # We create the monorepo vX.Y.Z Release in the next step instead.
       - name: Create release PR or publish
-        uses: changesets/action@v1
+        id: changesets
+        uses: changesets/action@v2
         with:
-          version: bun run changeset:version
-          publish: bun run changeset:publish
-          title: "chore: version packages"
-          commit: "chore: version packages"
-          createGithubReleases: true
+          version-script: bun run changeset:version
+          publish-script: bun run changeset:publish
+          pr-title: "chore: version packages"
+          commit-message: "chore: version packages"
+          create-github-releases: false
+          push-git-tags: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Ensure v-tag and GitHub Release
+        if: steps.changesets.outputs.published == 'true'
+        run: bun scripts/ensure-github-release.ts
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

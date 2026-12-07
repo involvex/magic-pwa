@@ -18,7 +18,9 @@
     "publish:packages": "bun publish --cwd packages/core && bun publish --cwd packages/cli",
     "changeset": "changeset",
     "changeset:version": "changeset version && bun update",
-    "changeset:publish": "bun scripts/publish-packages.ts && changeset git-tag"
+    "changeset:publish": "bun scripts/publish-packages.ts && bun scripts/tag-release.ts",
+    "release:backfill": "bun scripts/backfill-release-tags.ts",
+    "release:github": "bun scripts/ensure-github-release.ts"
   },
   "devDependencies": {
     "@changesets/cli": "^3.1.0",
