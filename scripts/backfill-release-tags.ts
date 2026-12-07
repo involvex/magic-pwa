@@ -47,14 +47,7 @@ function changelogBodyFor(version: string, changelog: string): string {
 }
 
 const logProc = Bun.spawn(
-  [
-    "git",
-    "log",
-    "--reverse",
-    "--no-merges",
-    "--format=%H",
-    "--grep=^chore: version packages$",
-  ],
+  ["git", "log", "--reverse", "--no-merges", "--format=%H", "--grep=^chore: version packages$"],
   { stdout: "pipe", stderr: "pipe" },
 );
 const logExit = await logProc.exited;
@@ -109,9 +102,7 @@ if (doReleases) {
       .map((tag) => tag.slice(1))
       .concat(
         // also fill releases for v* tags that exist but have no GH release
-        (
-          await $`git tag -l ${"v*"}`.text()
-        )
+        (await $`git tag -l ${"v*"}`.text())
           .split(/\r?\n/)
           .map((t) => t.trim())
           .filter((t) => /^v\d+\.\d+\.\d+$/.test(t))

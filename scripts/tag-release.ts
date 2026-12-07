@@ -38,7 +38,9 @@ async function createAnnotatedTag(tag: string, message: string): Promise<boolean
 const versions = await Promise.all(packages.map((pkg) => readVersion(pkg.cwd)));
 const unique = [...new Set(versions)];
 if (unique.length !== 1) {
-  console.error(`package versions diverge: ${packages.map((p, i) => `${p.name}@${versions[i]}`).join(", ")}`);
+  console.error(
+    `package versions diverge: ${packages.map((p, i) => `${p.name}@${versions[i]}`).join(", ")}`,
+  );
   process.exit(1);
 }
 
