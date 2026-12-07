@@ -66,9 +66,10 @@ for (const pkg of packages) {
   }
 
   console.log(`publishing ${pkg.name}@${version} …`);
-  let { code, stderr } = await publishOne(pkg.cwd);
+  const first = await publishOne(pkg.cwd);
+  let exitCode = first.code;
 
-  if (code === 0) {
+  if (exitCode === 0) {
     published += 1;
     continue;
   }
@@ -80,7 +81,7 @@ for (const pkg of packages) {
     continue;
   }
 
-  if (isPreviouslyStagedConflict(stderr)) {
+  if (isPreviouslyStagedConflict(first.stderr)) {
     console.log(`npm reported previously staged ${pkg.name}@${version}; waiting for registry…`);
     if (await waitForRegistry(pkg.name, version)) {
       console.log(`ok ${pkg.name}@${version} became public after staging — treating as success`);
@@ -91,8 +92,8 @@ for (const pkg of packages) {
     // Staging may have been abandoned — one retry after the wait window.
     console.log(`retrying publish for ${pkg.name}@${version} …`);
     const retry = await publishOne(pkg.cwd);
-    code = retry.code;
-    if (code === 0 || (await isOnRegistry(pkg.name, version))) {
+    exitCode = retry.code;
+    if (exitCode === 0 || (await isOnRegistry(pkg.name, version))) {
       console.log(`ok ${pkg.name}@${version} after retry`);
       published += 1;
       continue;
@@ -104,8 +105,8 @@ for (const pkg of packages) {
     continue;
   }
 
-  console.error(`failed to publish ${pkg.name}@${version} (exit ${code})`);
-  process.exit(code || 1);
+  console.error(`failed to publish ${pkg.name}@${version} (exit ${exitCode})`);
+  process.exit(exitCode || 1);
 }
 
 if (published === 0) {
