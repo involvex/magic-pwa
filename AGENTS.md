@@ -11,6 +11,9 @@
 - `bun run publish:dry` — pack dry-run for core + cli
 - `bun run changeset` — add a changeset after user-facing work
 - `bun run changeset:version` / `bun run changeset:publish` — used by Release workflow (needs repo secret `NPM_TOKEN`; see `.changeset/README.md`)
+- `.\scripts\release.ps1 -Backfill -Yes -Releases` — backfill missing `v*` / package tags + GitHub Releases after an npm-only publish
+- `.\scripts\release.ps1 -Bump patch -Yes` — local Changesets release (verify → version → publish → tags → push)
+- `bun run release:backfill` / `bun run release:github` — underlying tag / GitHub Release helpers
 - `bun run magic-pwa -- create <name>` — scaffold via local CLI
 - `bun packages/cli/src/index.ts create <name> --template basic|blank|vue|vue-blank|svelte|svelte-blank`
 - `magic-pwa completions <powershell|bash|zsh|fish>` — print installable tab-completion script (stdout; eval/source into the shell)
@@ -64,8 +67,10 @@
 - Release needs repo secret `NPM_TOKEN`; workflow writes `~/.npmrc` before publish. npm can lag a few minutes after `+ pkg@version`
 - Stale “Version Packages” PRs after a successful publish should be closed (do not re-merge the same bump)
 - Release concurrency must queue (`cancel-in-progress: false`); overlapping `bun publish` of the same version → npm `409` “previously staged”
-- `changeset:publish` skips versions already on the registry (`scripts/publish-packages.ts`)
-- GitHub Releases use `vX.Y.Z`; Changesets also expects `@involvex/<pkg>@X.Y.Z` package tags (GitHub rejects `@…` as a release `tag_name`)
+- `changeset:publish` skips versions already on the registry (`scripts/publish-packages.ts`), then `scripts/tag-release.ts` creates package tags + `vX.Y.Z`
+- Release workflow must use `changesets/action@v2` (CLI v3 writes `CHANGESETS_OUTPUT`; v1 parsed removed `New tag:` stdout and skipped tag push / Releases)
+- GitHub Releases use `vX.Y.Z` only; Changesets package tags are `@involvex/<pkg>@X.Y.Z` (GitHub rejects `@…` as a release `tag_name`)
+- If npm published but tags/Releases are missing: `.\scripts\release.ps1 -Backfill -Yes -Releases`
 
 ## Current work
 
@@ -86,5 +91,5 @@
 - Release/bundle Android copies of `web-dist` are rewritten for `file://` (inline entry JS/CSS, drop SW registration) — plain Vite `dist/web` stays as HTTP modules; without inlining the WebView stays white
 - `create --theme dark|light` (default dark) sets PWA colors + `data-theme`; demo templates add hash routes Home/Samples/Platform/Settings
 - Docs site: https://involvex.github.io/magic-pwa/ (`docs/` + `.github/workflows/pages.yml`)
-- Changesets Release may publish npm successfully while GitHub `vX.Y.Z` / `@involvex/*@X.Y.Z` tags or Releases are missing — backfill when that gap appears
+- Changesets Release may publish npm successfully while GitHub `vX.Y.Z` / `@involvex/*@X.Y.Z` tags or Releases are missing — run `.\scripts\release.ps1 -Backfill -Yes -Releases` (root cause was `changesets/action@v1` + CLI v3 dropping `New tag:` stdout)
 - `build:android:release` copies `*-release.apk` under `dist/android/` after the Expo release run

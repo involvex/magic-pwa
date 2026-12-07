@@ -31,6 +31,7 @@ npx skills add https://github.com/involvex/magic-pwa.git
 | `bun run publish:dry`      | Dry-run pack for core + cli                     |
 | `bun run publish:packages` | Publish core then cli (manual; needs npm auth)  |
 | `bun run changeset`        | Record a changeset for the next release         |
+| `.\scripts\release.ps1`    | Local release or `-Backfill` missing git tags   |
 | Release workflow           | On `main`: version PR or publish via Changesets |
 
 ## Publishing (Changesets + `NPM_TOKEN`)
@@ -39,11 +40,15 @@ Releases are automated on `main` by [`.github/workflows/release.yml`](./.github/
 
 1. Open a PR that includes a changeset (`bun run changeset`).
 2. Merge to `main` → Release opens/updates a **Version Packages** PR.
-3. Merge that PR → Release runs `bun run changeset:publish` (`bun publish` for `@involvex/*`, then `changeset git-tag`).
+3. Merge that PR → Release runs `bun run changeset:publish` (`bun publish` for `@involvex/*`, package tags + `vX.Y.Z`, then a GitHub Release on `vX.Y.Z`).
 
 **Secret:** repo Actions secret `NPM_TOKEN` must be an npm token with publish rights for `@involvex/magic-pwa` and `@involvex/magic-pwa-core`. Setup and verify steps: [`.changeset/README.md`](./.changeset/README.md).
 
-Verified: Release published `@involvex/magic-pwa@0.3.0` and `@involvex/magic-pwa-core@0.3.0` (`latest` on npm).
+If npm is ahead of git (tags/Releases missing):
+
+```powershell
+.\scripts\release.ps1 -Backfill -Yes -Releases
+```
 
 ## Local smoke
 
