@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f172a" />
+    <title>Privacy — Magic PWA Demo</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --text: #e2e8f0;
+        --muted: #94a3b8;
+        --accent: #38bdf8;
+        --border: #334155;
+      }
+      [data-theme="light"] {
+        color-scheme: light;
+        --bg: #f8fafc;
+        --surface: #ffffff;
+        --text: #0f172a;
+        --muted: #475569;
+        --accent: #0284c7;
+        --border: #e2e8f0;
+      }
+      body {
+        margin: 0;
+        font-family: system-ui, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.55;
+      }
+      main {
+        max-width: 42rem;
+        margin: 0 auto;
+        padding: 2.5rem 1.25rem 4rem;
+      }
+      h1 {
+        font-size: 1.75rem;
+        margin: 0 0 0.25rem;
+      }
+      .meta {
+        color: var(--muted);
+        margin: 0 0 1.5rem;
+        font-size: 0.95rem;
+      }
+      h2 {
+        font-size: 1.1rem;
+        margin: 1.75rem 0 0.5rem;
+      }
+      p,
+      ul {
+        color: var(--muted);
+      }
+      ul {
+        padding-left: 1.25rem;
+      }
+      a {
+        color: var(--accent);
+      }
+      footer {
+        margin-top: 2rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border);
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Privacy policy</h1>
+      <p class="meta">Magic PWA Demo · Last updated 2026 · involvex</p>
+
+      <p>
+        This page describes what the default Magic PWA Demo shell stores or transmits on your
+        device. If you add your own backends, analytics, or accounts, update this text before
+        publishing to app stores.
+      </p>
+
+      <h2>Data we store on your device</h2>
+      <ul>
+        <li>
+          <strong>Theme preference</strong> — saved in <code>localStorage</code> under the key
+          <code>magic-pwa-theme</code> (<code>dark</code> or <code>light</code>) when you change
+          appearance in Settings.
+        </li>
+        <li>
+          <strong>Offline cache</strong> — a service worker (Workbox via
+          <code>vite-plugin-pwa</code>) caches built HTML, CSS, JavaScript, icons, and this page so
+          the app can load without a network connection. Cached data stays on your device until the
+          app updates or you clear site data in the browser.
+        </li>
+      </ul>
+
+      <h2>Data we do not collect by default</h2>
+      <p>
+        The scaffold does not include analytics, advertising, crash reporting, or a remote server.
+        It does not send your theme choice or usage to involvex or third parties unless you add that
+        code.
+      </p>
+
+      <h2>Platform shells</h2>
+      <ul>
+        <li>
+          <strong>Web / PWA</strong> — runs in your browser; network access is limited to what you
+          implement beyond static files.
+        </li>
+        <li>
+          <strong>Electron desktop</strong> — loads the same UI locally; optional
+          <code>openExternal</code> only opens URLs you choose in the system browser.
+        </li>
+        <li>
+          <strong>Chrome extension</strong> — follows the permissions you configure in
+          <code>magic-pwa.config.ts</code>.
+        </li>
+        <li>
+          <strong>Android (Expo WebView)</strong> — may send short JSON messages from the web view
+          to the native shell (for example “ready”, haptics, or opening an external URL). These stay
+          on the device unless you add network calls in your UI.
+        </li>
+      </ul>
+
+      <h2>Your choices</h2>
+      <p>
+        You can clear site data or uninstall the app to remove <code>localStorage</code> and cached
+        files. In Electron or Android builds, uninstall the packaged app to remove embedded assets.
+      </p>
+
+      <h2>Contact</h2>
+      <p>Questions about this policy: contact involvex.</p>
+
+      <footer><a href="./index.html">Back to Magic PWA Demo</a></footer>
+    </main>
+  </body>
+</html>

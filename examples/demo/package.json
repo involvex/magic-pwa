@@ -1,0 +1,29 @@
+{
+  "name": "demo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Hosted demo app for Magic-PWA PWABuilder packaging",
+  "author": "involvex",
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "doctor": "magic-pwa doctor",
+    "build": "magic-pwa build",
+    "dev": "bun run --cwd apps/web dev",
+    "dev:web": "bun run --cwd apps/web dev",
+    "build:web": "magic-pwa build web",
+    "lint": "bun lint --no-script",
+    "lint:fix": "bun lint --no-script --fix",
+    "fmt": "bun fmt --no-script",
+    "fmt:check": "bun fmt --no-script --check",
+    "check": "bun check --no-script -b"
+  },
+  "devDependencies": {
+    "@involvex/magic-pwa": "link:@involvex/magic-pwa",
+    "typescript": "^5.9.3"
+  }
+}

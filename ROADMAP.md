@@ -2,15 +2,15 @@
 
 ## Now
 
-- [ ] Scaffold polish (meta/OG, README, LICENSE/CONTRIBUTING/.editorconfig, robots/sitemap) — PR in flight
+- [ ] Store / Edge Add-ons packaging using the hosted demo URL + PWABuilder output review
 
 ## Later
 
 - [ ] Post SHARE.md publicly (manual; draft is ready — do not auto-post)
-- Store / Edge Add-ons packaging — out of scope until a dedicated hosted demo app exists (not the docs site)
 
 ## Done
 
+- [x] Dedicated hosted demo app on GitHub Pages (`examples/demo` → `https://involvex.github.io/magic-pwa/demo/`) with real screenshots and production sitemap/robots/privacy paths
 - [x] Shell completions: `magic-pwa completions <powershell|bash|zsh|fish>` (stdout scripts)
 - [x] Create-time interactive target multi-select (TTY mirror of `--no-*` flags)
 - [x] Polish/DX: deepen `magic-pwa doctor` (Java/JDK, mobile Expo bin, CLI version drift), Chrome + Electron packaging icons/entitlements, docs/skill/`Plan.md` sync

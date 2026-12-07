@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "docs/**"
+      - "examples/demo/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -26,13 +27,38 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install repo dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Link local Magic-PWA CLI
+        run: bun run link:cli
+
+      - name: Install demo dependencies
+        working-directory: examples/demo
+        run: bun install --frozen-lockfile
+
+      - name: Build hosted demo
+        working-directory: examples/demo
+        run: bun run build:web
+
+      - name: Assemble Pages site
+        shell: bash
+        run: |
+          rm -rf .pages
+          mkdir -p .pages/demo
+          cp -R docs/. .pages/
+          cp -R examples/demo/dist/web/. .pages/demo/
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: docs
+          path: .pages
 
       - name: Deploy to GitHub Pages
         id: deployment

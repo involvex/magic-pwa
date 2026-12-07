@@ -2,12 +2,19 @@
 
 Scaffolded Magic-PWA apps ship a store-ready **Web App Manifest**, **maskable icons**, **wide/narrow screenshots**, a **service worker** with an **offline fallback** page, and a static **privacy policy** at `privacy.html` in the production build.
 
+Magic-PWA now ships a dedicated hosted demo at
+`https://involvex.github.io/magic-pwa/demo/`. Use it as a concrete reference for
+the production URLs, manifest paths, and screenshot assets PWABuilder expects.
+
 ## Before you package
 
 1. Deploy `dist/web/` to HTTPS (or test locally; PWABuilder needs a public URL for production packages).
-2. Replace placeholder screenshots in `packages/ui/public/` with real UI captures (same filenames: `screenshot-wide.png`, `screenshot-narrow.png`).
+2. Replace the default screenshots in `packages/ui/public/` with real UI captures (same filenames: `screenshot-wide.png`, `screenshot-narrow.png`).
 3. Update `packages/ui/public/privacy.html` if your app sends data to servers, analytics, or accounts.
 4. Set your production origin in `packages/ui/public/sitemap.xml` and `robots.txt`.
+
+For a working in-repo example, see `examples/demo/`, which publishes to
+`https://involvex.github.io/magic-pwa/demo/`.
 
 Build the web target from the app root:
 
@@ -25,7 +32,9 @@ Artifacts land in `dist/web/` (`index.html`, `manifest.webmanifest`, `sw.js`, `p
    - **Windows / Microsoft Store** — download the generated **`.msix`** (or follow the guided flow). You will upload this in Partner Center.
    - **Edge Add-ons** — use the **Edge** package option for the Chromium extension-style submission flow on the [Partner Center](https://partner.microsoft.com/dashboard) Edge program.
 
-Point PWABuilder at your **privacy policy URL** (for example `https://your-domain.example/privacy.html`) when the wizard asks.
+Point PWABuilder at your **privacy policy URL** (for example
+`https://your-domain.example/privacy.html`) when the wizard asks. The hosted demo uses
+`https://involvex.github.io/magic-pwa/demo/privacy.html`.
 
 ## Microsoft Partner Center (typical fields)
 
