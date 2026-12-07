@@ -1,5 +1,12 @@
 # @involvex/magic-pwa
 
+## 0.9.2
+
+### Patch Changes
+
+- 49dae6a: Scaffold PWABuilder-ready manifests: separate maskable icons, screenshots, offline fallback, privacy policy page, and docs for Microsoft Store / Edge packaging.
+- @involvex/magic-pwa-core@0.9.2
+
 ## 0.9.1
 
 ### Patch Changes
