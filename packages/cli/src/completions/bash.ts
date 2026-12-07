@@ -32,7 +32,7 @@ _magic_pwa() {
     cur="\${COMP_WORDS[COMP_CWORD]}"
     prev="\${COMP_WORDS[COMP_CWORD-1]}"
     words=("\${COMP_WORDS[@]}")
-    cword=\$COMP_CWORD
+    cword=$COMP_CWORD
   fi
 
   local commands="${shellJoin(topLevelCommandNames())}"
@@ -44,26 +44,26 @@ _magic_pwa() {
   local create_flags="${createFlags}"
   local build_flags="${buildFlags}"
 
-  if [[ \$cword -eq 1 ]]; then
-    COMPREPLY=( \$(compgen -W "\$commands" -- "\$cur") )
+  if [[ $cword -eq 1 ]]; then
+    COMPREPLY=( $(compgen -W "$commands" -- "$cur") )
     return
   fi
 
   local cmd="\${words[1]}"
-  case "\$cmd" in
+  case "$cmd" in
     create)
-      case "\$prev" in
-        --template|-t) COMPREPLY=( \$(compgen -W "\$templates" -- "\$cur") ); return ;;
-        --theme) COMPREPLY=( \$(compgen -W "\$themes" -- "\$cur") ); return ;;
-        --pm|--package-manager) COMPREPLY=( \$(compgen -W "\$pms" -- "\$cur") ); return ;;
+      case "$prev" in
+        --template|-t) COMPREPLY=( $(compgen -W "$templates" -- "$cur") ); return ;;
+        --theme) COMPREPLY=( $(compgen -W "$themes" -- "$cur") ); return ;;
+        --pm|--package-manager) COMPREPLY=( $(compgen -W "$pms" -- "$cur") ); return ;;
         --app-id|--author|--description) return ;;
       esac
-      COMPREPLY=( \$(compgen -W "\$create_flags" -- "\$cur") )
+      COMPREPLY=( $(compgen -W "$create_flags" -- "$cur") )
       ;;
     build)
-      case "\$prev" in
+      case "$prev" in
         build)
-          COMPREPLY=( \$(compgen -W "\$targets \$build_flags" -- "\$cur") )
+          COMPREPLY=( $(compgen -W "$targets $build_flags" -- "$cur") )
           return
           ;;
       esac
@@ -74,24 +74,24 @@ _magic_pwa() {
           web|electron|chrome|android) target="\${words[i]}" ;;
         esac
       done
-      local flags="\$build_flags"
-      if [[ "\$target" == "electron" ]]; then
+      local flags="$build_flags"
+      if [[ "$target" == "electron" ]]; then
         flags="--portable"
-      elif [[ "\$target" == "android" ]]; then
+      elif [[ "$target" == "android" ]]; then
         flags="--release"
-      elif [[ -n "\$target" ]]; then
+      elif [[ -n "$target" ]]; then
         flags=""
       else
-        COMPREPLY=( \$(compgen -W "\$targets \$build_flags" -- "\$cur") )
+        COMPREPLY=( $(compgen -W "$targets $build_flags" -- "$cur") )
         return
       fi
-      COMPREPLY=( \$(compgen -W "\$flags" -- "\$cur") )
+      COMPREPLY=( $(compgen -W "$flags" -- "$cur") )
       ;;
     dev)
-      COMPREPLY=( \$(compgen -W "android" -- "\$cur") )
+      COMPREPLY=( $(compgen -W "android" -- "$cur") )
       ;;
     completions)
-      COMPREPLY=( \$(compgen -W "\$shells" -- "\$cur") )
+      COMPREPLY=( $(compgen -W "$shells" -- "$cur") )
       ;;
     doctor) ;;
   esac

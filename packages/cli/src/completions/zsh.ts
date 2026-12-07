@@ -30,19 +30,19 @@ _magic_pwa() {
   targets=(${zshList(BUILD_TARGETS)})
   shells=(${zshList(COMPLETION_SHELLS)})
 
-  local curcontext="\$curcontext" state state_descr line
+  local curcontext="$curcontext" state state_descr line
   typeset -A opt_args
 
   _arguments -C \\
     '1:command:->commands' \\
     '*::arg:->args'
 
-  case \$state in
+  case $state in
     commands)
       _describe -t commands 'magic-pwa command' commands
       ;;
     args)
-      case \$line[1] in
+      case $line[1] in
         create)
           _arguments \\
             '(--template -t)'{--template,-t}'[UI template]:template:(${PWA_TEMPLATES.join(" ")})' \\

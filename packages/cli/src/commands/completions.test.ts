@@ -1,4 +1,5 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, spyOn, test } from "bun:test";
+import { logger } from "@involvex/magic-pwa-core";
 import { COMPLETION_SHELLS } from "../cli-manifest";
 import { generateCompletions } from "../completions";
 import { completionsCommand } from "./completions";
@@ -42,22 +43,28 @@ describe("generateCompletions", () => {
 describe("completionsCommand", () => {
   test("unknown shell sets exit code and does not throw", async () => {
     const prev = process.exitCode;
+    const error = spyOn(logger, "error").mockImplementation(() => {});
     try {
       process.exitCode = 0;
       await completionsCommand(["cmd"]);
       expect(process.exitCode).toBe(1);
+      expect(error).toHaveBeenCalled();
     } finally {
+      error.mockRestore();
       process.exitCode = prev ?? 0;
     }
   });
 
   test("missing shell sets exit code", async () => {
     const prev = process.exitCode;
+    const error = spyOn(logger, "error").mockImplementation(() => {});
     try {
       process.exitCode = 0;
       await completionsCommand([]);
       expect(process.exitCode).toBe(1);
+      expect(error).toHaveBeenCalled();
     } finally {
+      error.mockRestore();
       process.exitCode = prev ?? 0;
     }
   });
