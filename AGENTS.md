@@ -36,7 +36,7 @@
 - Generated apps import `defineConfig` from `@involvex/magic-pwa`
 - Generated repos are Bun workspaces: `packages/ui` + `apps/web|desktop|browser|mobile`
 - Electron target is electron-vite under `apps/desktop` (main/preload; renderer root is `packages/ui`)
-- `vite-plugin-pwa` only on `apps/web/vite.config.ts`, never on Electron renderer
+- `vite-plugin-pwa` only on `apps/web/vite.config.ts`, never on Electron renderer; keep `injectRegister: "inline"` so PWABuilder’s HTML scraper finds `navigator.serviceWorker.register` without Puppeteer
 - Android debug APK builds print `adb install` only; `build:android:release` runs `expo run:android --variant release` (installs/starts — user-initiated via that script)
 
 ## Gotchas

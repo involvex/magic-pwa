@@ -2,14 +2,14 @@
 
 ## Now
 
-- [ ] Store / Edge Add-ons packaging using the hosted demo URL + PWABuilder output review
-
 ## Later
 
 - [ ] Post SHARE.md publicly (manual; draft is ready — do not auto-post)
+- [ ] Re-try Microsoft Store MSIX download for the hosted demo when PWABuilder’s Windows packaging image fetch recovers (service failed for demo + webboard.app during 2026-12-09 review)
 
 ## Done
 
+- [x] Store packaging review: PWABuilder report card on hosted demo (`canPackage`), inline SW register for reliable detection, docs for Microsoft Store flow (Edge Add-ons no longer first-class in PWABuilder)
 - [x] Dedicated hosted demo app on GitHub Pages (`examples/demo` → `https://involvex.github.io/magic-pwa/demo/`) with real screenshots and production sitemap/robots/privacy paths
 - [x] Shell completions: `magic-pwa completions <powershell|bash|zsh|fish>` (stdout scripts)
 - [x] Create-time interactive target multi-select (TTY mirror of `--no-*` flags)

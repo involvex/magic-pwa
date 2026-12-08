@@ -21,6 +21,9 @@ export default defineConfig({
     vue(),
     VitePWA({
       registerType: "autoUpdate",
+      // Inline so PWABuilder's HTML scraper finds navigator.serviceWorker.register
+      // without relying on flaky Puppeteer detection.
+      injectRegister: "inline",
       includeAssets: [...pwaIncludeAssets],
       manifest: pwaManifest,
       workbox: pwaWorkbox,
