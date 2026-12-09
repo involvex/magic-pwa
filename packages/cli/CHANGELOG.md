@@ -1,5 +1,12 @@
 # @involvex/magic-pwa
 
+## 0.9.3
+
+### Patch Changes
+
+- 62771fe: Inline `navigator.serviceWorker.register` via VitePWA `injectRegister: "inline"` so PWABuilder’s HTML scraper detects the service worker without Puppeteer.
+- @involvex/magic-pwa-core@0.9.3
+
 ## 0.9.2
 
 ### Patch Changes
