@@ -174,6 +174,7 @@ describe("scaffold", () => {
       const webCfg = await readFile(path.join(directory, "apps/web/vite.config.ts"), "utf8");
       expect(webCfg).toContain("pwa-config");
       expect(webCfg).toContain("pwaManifest");
+      expect(webCfg).toContain('injectRegister: "inline"');
       expect(webCfg).toContain("packages/ui");
       expect(webCfg).not.toContain("{{APP_DESCRIPTION}}");
 
